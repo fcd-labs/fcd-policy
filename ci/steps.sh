@@ -11,6 +11,8 @@ policy-backend=policy/backend contracts basis"
 # Contract checks in the integration step: name=spec@url (inside the network of the environment)
 CI_CONTRACT_TARGETS="policy-backend=contracts/policy-api.openapi.yaml@http://policy-backend:8080"
 CI_READY_URL="http://policy-frontend:8080/api/v1/check"
+# Test traffic says so (also needed: fcd-pipeline 0.7.0 stops on an empty CI_TEST_HEADERS with bash 3.2).
+CI_TEST_HEADERS="X-FCD-Test: true"
 CI_E2E_DIR="e2e"
 
 MAVEN_PROJECTS="policy/backend"
