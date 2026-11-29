@@ -15,4 +15,4 @@ Wijzigingen van het subproduct FCD-policy, per versie. Formaat: [Keep a Changelo
 - Frontend (Angular): overzicht zoals het document, bewerken met keuze uit wat bestaat, preview met diff, en vastleggen.
 - Unittests (backend en frontend), integratietests van het contract, end-to-end tests (Playwright) voor S1 t/m S6, en `ci/output-check.sh` (S4 met de yq van FCD-pipeline).
 - Eigen pipeline van FCD: `fcd/fcd-policy.fcd.yaml`, met vier securitystappen en de drempels van besluit B8 (besluit sim007 B4).
-- Libraries: Ktor 3.6.1 (Apache-2.0), Jackson 2.23.0 (Apache-2.0), json-schema-validator 2.0.8 (Apache-2.0), java-diff-utils 4.18 (Apache-2.0), Logback 1.6.7 (EPL-1.0/LGPL-2.1), Angular 21 (MIT), Playwright 1.65.1 (Apache-2.0).
+- Libraries: Ktor 3.6.1 (Apache-2.0), Jackson 2.23.0 (Apache-2.0), json-schema-validator 2.0.8 (Apache-2.0), java-diff-utils 4.18 (Apache-2.0), Logback 1.6.7 (EPL-1.0/LGPL-2.1), Angular 22 met TypeScript 6.0 (MIT, Apache-2.0), vitest 5 (MIT), Playwright 1.65.1 (Apache-2.0).
