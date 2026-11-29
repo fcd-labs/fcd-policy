@@ -1,0 +1,8 @@
+# Lint rules for the OpenAPI contract (step Contracttest). Base: the recommended rules of Redocly.
+extends:
+  - recommended
+rules:
+  # FCD-policy has no login (N5: geen IAM in mvp0); it only listens on this machine.
+  security-defined: off
+  # GET operations without input have no client error to describe: a warning, not an error.
+  operation-4xx-response: warn

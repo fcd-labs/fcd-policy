@@ -1,0 +1,585 @@
+<header class="top">
+  <div>
+    <h1>FCD-policy</h1>
+    <p class="muted">
+      De basis van FCD: perspectieven, principles, policies, quality gates en stappen.
+    </p>
+  </div>
+  <div class="status" data-testid="status">
+    @if (check(); as c) {
+      @if (c.ok) {
+        <span class="badge ok">Juist en volledig</span>
+      } @else {
+        <span class="badge stop">Stopt: {{ stoppingCount() }} zonder explain</span>
+      }
+    }
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Onderdelen">
+  <button type="button" [class.active]="tab() === 'overview'" (click)="showTab('overview')">
+    Overzicht
+  </button>
+  <button type="button" [class.active]="tab() === 'edit'" (click)="showTab('edit')">
+    Bewerken
+  </button>
+  <button type="button" [class.active]="tab() === 'yaml'" (click)="showTab('yaml')">YAML</button>
+</nav>
+
+@if (loadError()) {
+  <p class="error" role="alert">{{ loadError() }}</p>
+}
+@if (problem(); as p) {
+  <div class="error" role="alert" data-testid="problem">
+    <p>{{ p.message }}</p>
+    @if (p.findings?.length) {
+      <ul>
+        @for (f of p.findings; track $index) {
+          @if (stops(f)) {
+            <li>
+              <code>{{ f.rule }}</code> {{ f.subject }}: {{ f.message }}
+            </li>
+          }
+        }
+      </ul>
+    }
+  </div>
+}
+@if (message()) {
+  <p class="info" role="status" data-testid="message">{{ message() }}</p>
+}
+
+@if (ops().length > 0) {
+  <section class="pending" data-testid="pending" aria-label="Wijziging">
+    <div class="pending-head">
+      <h2>Wijziging (nog niet vastgelegd)</h2>
+      <div class="actions">
+        <button type="button" (click)="undoLast()" [disabled]="busy()">Laatste ongedaan</button>
+        <button type="button" (click)="discard()" [disabled]="busy()">Verwerpen</button>
+        <button
+          type="button"
+          class="primary"
+          data-testid="save"
+          (click)="save()"
+          [disabled]="busy() || !preview()?.canSave"
+        >
+          Vastleggen
+        </button>
+      </div>
+    </div>
+    <ol class="ops">
+      @for (op of ops(); track $index) {
+        <li>{{ describe(op) }}</li>
+      }
+    </ol>
+    @if (preview(); as p) {
+      @if (!p.canSave) {
+        <p class="stop-note">
+          Vastleggen kan niet: de controle stopt. Vul het aan, of voeg een explain toe.
+        </p>
+      }
+      <h3>Wat verandert er in de YAML</h3>
+      <pre
+        class="diff"
+        data-testid="diff"
+      >@for (l of diffLines(); track $index) {<span [class.add]="l.startsWith('+') && !l.startsWith('+++')" [class.del]="l.startsWith('-') && !l.startsWith('---')" [class.hunk]="l.startsWith('@@')">{{ l }}
+</span>}</pre>
+      <details>
+        <summary>De hele YAML na de wijziging</summary>
+        <pre class="yaml">{{ p.yaml }}</pre>
+      </details>
+    }
+  </section>
+}
+
+@if (check(); as c) {
+  @if (c.findings.length > 0) {
+    <section class="findings" aria-label="Controle" data-testid="findings">
+      <h2>Controle</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Regel</th>
+            <th>Object</th>
+            <th>Bevinding</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of c.findings; track $index) {
+            <tr [class.row-stop]="stops(f)">
+              <td>
+                <code>{{ f.rule }}</code>
+              </td>
+              <td>{{ f.subject }}</td>
+              <td>{{ f.message }}</td>
+              <td>
+                @if (f.explainedBy) {
+                  <span class="badge ok">explain {{ f.explainedBy }}</span>
+                } @else if (f.severity === 'warning') {
+                  <span class="badge warn">melding</span>
+                } @else {
+                  <span class="badge stop">stopt</span>
+                }
+              </td>
+              <td>
+                @if (stops(f) && f.explainable) {
+                  <button type="button" (click)="explainFinding(f)">Explain toevoegen</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+}
+
+@if (tab() === 'overview') {
+  <section aria-label="Overzicht" data-testid="overview">
+    <h2>Perspectieven</h2>
+    <div class="chips">
+      <button
+        type="button"
+        [class.active]="perspectiveFilter() === ''"
+        (click)="perspectiveFilter.set('')"
+      >
+        Alle
+      </button>
+      @for (p of perspectiveDocs(); track p.name) {
+        <button
+          type="button"
+          [class.active]="perspectiveFilter() === p.name"
+          (click)="perspectiveFilter.set(p.name)"
+          [title]="specText(p, 'description')"
+        >
+          {{ p.title || p.name }}
+        </button>
+      }
+    </div>
+
+    <h2>Policies</h2>
+    <table data-testid="policies">
+      <thead>
+        <tr>
+          <th>Policy</th>
+          <th>Principle</th>
+          <th>Perspectieven</th>
+          <th>Gate</th>
+          <th>Keuze</th>
+          <th>Explain</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of policyRows(); track r.name) {
+          <tr [class.row-open]="r.open">
+            <td>
+              <button type="button" class="link" (click)="edit('Policy', r.name)">
+                {{ r.title }}
+              </button>
+              @if (r.open) {
+                <span class="badge open" [title]="r.open">open</span>
+              }
+            </td>
+            <td>{{ r.principle }}</td>
+            <td>{{ r.perspectives.join(', ') }}</td>
+            <td>{{ r.gates.join(', ') || 'geen' }}</td>
+            <td>{{ r.decisions.join(', ') }}</td>
+            <td>{{ r.explains.join(', ') }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <h2>Principles</h2>
+    <table data-testid="principles">
+      <thead>
+        <tr>
+          <th>Principle</th>
+          <th>Policies</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of principleRows(); track r.name) {
+          <tr [class.row-open]="r.open">
+            <td>
+              <button type="button" class="link" (click)="edit('Principle', r.name)">
+                {{ r.statement }}
+              </button>
+              @if (r.open) {
+                <span class="badge open" [title]="r.open">open</span>
+              }
+            </td>
+            <td>{{ r.policies.join(', ') }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <h2>Quality gates</h2>
+    <table data-testid="gates">
+      <thead>
+        <tr>
+          <th>Quality gate</th>
+          <th>Toetst</th>
+          <th>Na stappen</th>
+          <th>Vóór stappen</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of gateRows(); track r.name) {
+          <tr>
+            <td>
+              <button type="button" class="link" (click)="edit('QualityGate', r.name)">
+                {{ r.title }}
+              </button>
+              @if (r.approver) {
+                <span class="muted">({{ r.approver }})</span>
+              }
+            </td>
+            <td>{{ r.policies.join(', ') }}</td>
+            <td>{{ r.afterSteps.join(', ') }}</td>
+            <td>{{ r.beforeSteps.join(', ') }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <h2>Stappen</h2>
+    <table data-testid="steps">
+      <thead>
+        <tr>
+          <th>Stap</th>
+          <th>Niveau</th>
+          <th>Toetst policy</th>
+          <th>Gate</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of stepRows(); track r.name) {
+          <tr [class.muted]="r.backlog">
+            <td>
+              <button type="button" class="link" (click)="edit('Step', r.name)">
+                {{ r.title }}
+              </button>
+              @if (r.backlog) {
+                <span class="badge">backlog</span>
+              }
+            </td>
+            <td>{{ r.level }}</td>
+            <td>{{ r.policy }}</td>
+            <td>{{ r.gate }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <h2>Explains</h2>
+    <p class="muted">
+      Goedkeuren tot
+      <input
+        type="date"
+        [ngModel]="approveUntil()"
+        (ngModelChange)="approveUntil.set($event)"
+        aria-label="Einddatum"
+      />
+    </p>
+    <table data-testid="explains">
+      <thead>
+        <tr>
+          <th>Explain</th>
+          <th>Policy</th>
+          <th>Regel</th>
+          <th>Object</th>
+          <th>Reden</th>
+          <th>Goedgekeurd</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of explainRows(); track r.name) {
+          <tr>
+            <td>
+              <button type="button" class="link" (click)="edit('Explanation', r.name)">
+                {{ r.name }}
+              </button>
+            </td>
+            <td>{{ r.policy }}</td>
+            <td>
+              <code>{{ r.rule }}</code>
+            </td>
+            <td>{{ r.subject }}</td>
+            <td>{{ r.reason }}</td>
+            <td>
+              @if (r.approved) {
+                {{ r.approver }} tot {{ r.until }}
+              } @else {
+                <button
+                  type="button"
+                  (click)="approve(r.name)"
+                  [attr.data-testid]="'approve-' + r.name"
+                >
+                  Goedkeuren
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}
+
+@if (tab() === 'edit') {
+  <section class="editor" aria-label="Bewerken" data-testid="editor">
+    <div class="pick">
+      <label
+        >Soort
+        <select
+          [ngModel]="kind()"
+          (ngModelChange)="chooseKind($event)"
+          name="kind"
+          data-testid="kind"
+        >
+          @for (k of kinds; track k) {
+            <option [value]="k">{{ kindTitles[k] }}</option>
+          }
+        </select>
+      </label>
+      <label
+        >Object
+        <select
+          [ngModel]="selected()"
+          (ngModelChange)="select($event)"
+          name="object"
+          data-testid="object"
+        >
+          <option value="">Nieuw</option>
+          @for (d of objects(); track d.name) {
+            <option [value]="d.name">
+              {{ kind() === 'Principle' ? specText(d, 'statement') || d.name : d.title || d.name }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <form (ngSubmit)="submit()" class="form">
+      @if (kind() !== 'Principle' && kind() !== 'Explanation') {
+        <label
+          >Titel
+          <input
+            name="title"
+            [(ngModel)]="form.title"
+            (blur)="suggestName()"
+            data-testid="f-title"
+          />
+        </label>
+      }
+      @if (kind() === 'Principle') {
+        <label
+          >Uitspraak (wat en waarom)
+          <input
+            name="statement"
+            [(ngModel)]="form.statement"
+            (blur)="suggestName()"
+            data-testid="f-statement"
+          />
+        </label>
+      }
+      <label
+        >Naam in de code
+        <input
+          name="name"
+          [(ngModel)]="form.name"
+          [readonly]="!!selected()"
+          data-testid="f-name"
+          [class.invalid]="form.name && !nameValid()"
+          placeholder="kebab-case, Engels"
+        />
+      </label>
+
+      @if (kind() === 'Perspective') {
+        <label>Toelichting <input name="description" [(ngModel)]="form.description" /></label>
+        <label class="check"
+          ><input type="checkbox" name="placeholder" [(ngModel)]="form.placeholder" /> Leeg
+          vak</label
+        >
+      }
+
+      @if (kind() === 'Policy') {
+        <label
+          >Principle
+          <select name="principle" [(ngModel)]="form.principle" data-testid="f-principle">
+            <option value="">kies een principle</option>
+            @for (p of principleDocs(); track p.name) {
+              <option [value]="p.name">{{ specText(p, 'statement') || p.name }}</option>
+            }
+          </select>
+        </label>
+        <fieldset data-testid="f-perspectives">
+          <legend>Perspectieven</legend>
+          @for (p of perspectiveDocs(); track p.name) {
+            <label class="check"
+              ><input
+                type="checkbox"
+                [checked]="form.perspectives.includes(p.name)"
+                (change)="toggle('perspectives', p.name)"
+                [attr.data-name]="p.name"
+              />
+              {{ p.title || p.name }}</label
+            >
+          }
+        </fieldset>
+        <fieldset data-testid="f-gates">
+          <legend>Gate(s)</legend>
+          @for (g of gateDocs(); track g.name) {
+            <label class="check"
+              ><input
+                type="checkbox"
+                [checked]="form.gates.includes(g.name)"
+                (change)="toggle('gates', g.name)"
+                [attr.data-name]="g.name"
+              />
+              {{ g.title || g.name }}</label
+            >
+          }
+        </fieldset>
+        <label>Keuzes (met komma's) <input name="decisions" [(ngModel)]="form.decisions" /></label>
+      }
+
+      @if (kind() === 'Policy' || kind() === 'Principle') {
+        <label
+          >Open punt (leeg als het is ingevuld)
+          <input name="open" [(ngModel)]="form.open" data-testid="f-open" />
+        </label>
+      }
+
+      @if (kind() === 'QualityGate') {
+        <fieldset data-testid="f-policies">
+          <legend>Toetst policies</legend>
+          @for (p of policyDocs(); track p.name) {
+            <label class="check"
+              ><input
+                type="checkbox"
+                [checked]="form.policies.includes(p.name)"
+                (change)="toggle('policies', p.name)"
+                [attr.data-name]="p.name"
+              />
+              {{ p.title || p.name }}</label
+            >
+          }
+        </fieldset>
+        <fieldset>
+          <legend>Staat vóór stappen (goedkeuring door een mens)</legend>
+          @for (s of stepNames(); track s) {
+            <label class="check"
+              ><input
+                type="checkbox"
+                [checked]="form.beforeSteps.includes(s)"
+                (change)="toggle('beforeSteps', s)"
+              />
+              {{ title('Step', s) }}</label
+            >
+          }
+        </fieldset>
+        <label>Goedkeurder (rol) <input name="approver" [(ngModel)]="form.approver" /></label>
+      }
+
+      @if (kind() === 'Step') {
+        <label
+          >Niveau
+          <select name="level" [(ngModel)]="form.level" data-testid="f-level">
+            <option value="container">container</option>
+            <option value="subProduct">subproduct</option>
+          </select>
+        </label>
+        <label
+          >Toetst policy
+          <select name="policy" [(ngModel)]="form.policy" data-testid="f-policy">
+            <option value="">geen</option>
+            @for (p of policyDocs(); track p.name) {
+              <option [value]="p.name">{{ p.title || p.name }}</option>
+            }
+          </select>
+        </label>
+        <label
+          >Gate
+          <select name="gate" [(ngModel)]="form.gate" data-testid="f-gate">
+            <option value="">geen</option>
+            @for (g of gateDocs(); track g.name) {
+              <option [value]="g.name">{{ g.title || g.name }}</option>
+            }
+          </select>
+        </label>
+        <label
+          >Plek in de pipeline
+          <select name="place" [(ngModel)]="form.place" data-testid="f-place">
+            <option value="first">als eerste</option>
+            @for (s of stepNames(); track s) {
+              @if (s !== form.name) {
+                <option [value]="'after:' + s">na {{ title('Step', s) }}</option>
+              }
+            }
+            <option value="backlog">backlog (nog niet gebouwd)</option>
+          </select>
+        </label>
+      }
+
+      @if (kind() === 'Explanation') {
+        <label
+          >Policy
+          <select name="policy" [(ngModel)]="form.policy" data-testid="f-policy">
+            <option value="">kies een policy</option>
+            @for (p of policyDocs(); track p.name) {
+              <option [value]="p.name">{{ p.title || p.name }} ({{ p.name }})</option>
+            }
+          </select>
+        </label>
+        <label>Regel <input name="rule" [(ngModel)]="form.rule" data-testid="f-rule" /></label>
+        <label
+          >Object (Kind/naam)
+          <input name="subject" [(ngModel)]="form.subject" data-testid="f-subject"
+        /></label>
+        <label
+          >Reden <input name="reason" [(ngModel)]="form.reason" data-testid="f-reason"
+        /></label>
+        <label class="check"
+          ><input
+            type="checkbox"
+            name="approve"
+            [(ngModel)]="form.approve"
+            data-testid="f-approve"
+          />
+          Goedgekeurd door sim007</label
+        >
+        <label>Tot <input type="date" name="until" [(ngModel)]="form.until" /></label>
+      }
+
+      <div class="actions">
+        <button type="submit" class="primary" data-testid="submit" [disabled]="busy()">
+          {{ selected() ? 'Wijziging toevoegen' : 'Toevoegen' }}
+        </button>
+        @if (selected()) {
+          <button type="button" (click)="remove()" data-testid="remove" [disabled]="busy()">
+            Verwijderen
+          </button>
+          <span class="rename">
+            <input name="renameTo" [(ngModel)]="renameTo" aria-label="Nieuwe naam" />
+            <button type="button" (click)="rename()" [disabled]="busy()">Hernoemen</button>
+          </span>
+        }
+      </div>
+      <p class="muted">
+        Een wijziging wordt eerst een preview. Pas met Vastleggen schrijft FCD-policy het bestand.
+      </p>
+    </form>
+  </section>
+}
+
+@if (tab() === 'yaml') {
+  <section aria-label="YAML">
+    <h2>basis/fcd.fcd.yaml (op schijf)</h2>
+    <pre class="yaml" data-testid="yaml">{{ yaml() }}</pre>
+  </section>
+}

@@ -1,0 +1,248 @@
+openapi: 3.1.0
+info:
+  title: FCD-policy API
+  version: 0.1.0
+  license:
+    name: MIT
+    identifier: MIT
+  description: |
+    Contract between the frontend and the backend of the sub-product FCD-policy.
+    Internal to the sub-product.
+
+    The backend reads and writes the basis (basis/fcd.fcd.yaml) in the local
+    clone of fcd-policy. Its data model is contracts/fcd.schema.json. Every
+    change is a ChangeSet: first a preview (the new YAML, the diff and the
+    check), then the save. The save refuses when the file changed in the
+    meantime (409) or when the check stops (422).
+servers:
+  - url: /
+    description: The backend, reached through the frontend under /api
+tags:
+  - name: basis
+    description: The basis and its check
+  - name: changes
+    description: Preview and save a change
+  - name: health
+    description: Is the backend running
+paths:
+  /v1/basis:
+    get:
+      tags: [basis]
+      operationId: getBasis
+      summary: The basis with its version and check
+      responses:
+        '200':
+          description: The basis
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Basis' }
+        '422':
+          description: The file cannot be read (yaml or schema)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/basis/yaml:
+    get:
+      tags: [basis]
+      operationId: getBasisYaml
+      summary: The file as text
+      responses:
+        '200':
+          description: The file
+          content:
+            application/yaml:
+              schema: { type: string }
+        '404':
+          description: There is no file yet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/check:
+    get:
+      tags: [basis]
+      operationId: getCheck
+      summary: The check of the file on disk
+      responses:
+        '200':
+          description: The check
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Check' }
+  /v1/preview:
+    post:
+      tags: [changes]
+      operationId: preview
+      summary: Apply a change in memory and show the result
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangeSet' }
+      responses:
+        '200':
+          description: The preview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Preview' }
+        '400':
+          description: The request is not a valid ChangeSet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: The file changed since baseVersion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: The change cannot be applied (such as an unknown object, or a delete of something still referred to)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/changes:
+    post:
+      tags: [changes]
+      operationId: saveChanges
+      summary: Apply a change and write the file
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangeSet' }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Saved' }
+        '400':
+          description: The request is not a valid ChangeSet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: The file changed since baseVersion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: The change cannot be applied, or the check stops (findings without an explain)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /health:
+    get:
+      tags: [health]
+      operationId: health
+      summary: Is the backend running
+      responses:
+        '200':
+          description: Running
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ok] }
+components:
+  schemas:
+    Kind:
+      type: string
+      enum: [Perspective, Principle, Policy, QualityGate, Pipeline, Step, Explanation]
+    Name:
+      type: string
+      pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+      maxLength: 80
+    Doc:
+      type: object
+      description: One document of the basis (spec as in contracts/fcd.schema.json).
+      required: [kind, name, spec]
+      properties:
+        kind: { $ref: '#/components/schemas/Kind' }
+        name: { $ref: '#/components/schemas/Name' }
+        title: { type: string, maxLength: 500 }
+        spec: { type: object }
+    Basis:
+      type: object
+      required: [version, docs, check]
+      properties:
+        version:
+          type: string
+          description: sha256 of the file; empty when there is no file yet
+        docs:
+          type: array
+          items: { $ref: '#/components/schemas/Doc' }
+        check: { $ref: '#/components/schemas/Check' }
+    Finding:
+      type: object
+      required: [rule, subject, severity, message]
+      properties:
+        rule: { type: string }
+        subject:
+          type: string
+          description: The object, as Kind/name
+        policy: { type: string }
+        severity: { type: string, enum: [error, warning] }
+        message: { type: string }
+        explainable: { type: boolean }
+        explainedBy:
+          type: string
+          description: The explain that lets the check go on
+    Check:
+      type: object
+      required: [ok, findings]
+      properties:
+        ok:
+          type: boolean
+          description: True when no finding stops (every error is explained)
+        findings:
+          type: array
+          items: { $ref: '#/components/schemas/Finding' }
+    Operation:
+      type: object
+      required: [op, kind, name]
+      properties:
+        op: { type: string, enum: [add, update, delete, rename] }
+        kind: { $ref: '#/components/schemas/Kind' }
+        name: { $ref: '#/components/schemas/Name' }
+        newName: { $ref: '#/components/schemas/Name' }
+        title: { type: string, maxLength: 500 }
+        spec: { type: object }
+    ChangeSet:
+      type: object
+      required: [baseVersion, operations]
+      properties:
+        baseVersion: { type: string, maxLength: 64 }
+        operations:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/Operation' }
+    Preview:
+      type: object
+      required: [yaml, diff, check, canSave, docs]
+      properties:
+        docs:
+          type: array
+          description: The basis after the change, as it will be written (with derived fields)
+          items: { $ref: '#/components/schemas/Doc' }
+        yaml: { type: string }
+        diff:
+          type: string
+          description: Unified diff against the file on disk
+        check: { $ref: '#/components/schemas/Check' }
+        canSave: { type: boolean }
+    Saved:
+      type: object
+      required: [version, check]
+      properties:
+        version: { type: string }
+        check: { $ref: '#/components/schemas/Check' }
+    Problem:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+        findings:
+          type: array
+          items: { $ref: '#/components/schemas/Finding' }

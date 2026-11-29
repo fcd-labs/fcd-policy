@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fcd-labs/fcd-policy/contracts/fcd.schema.json",
+  "title": "The basis of FCD (basis/fcd.fcd.yaml)",
+  "x-version": "0.1.0",
+  "description": "Data model of the basis, one schema per YAML document. Follows the ERD 'Principles, perspectieven en policies' of the FCD model. Also the contract of the output for FCD-pipeline and FCD-dashboard: same kinds and field names as they read from fcd-<name>/fcd/*.fcd.yaml.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "metadata"],
+  "properties": {
+    "apiVersion": { "const": "fcd/v0" },
+    "kind": { "enum": ["Perspective", "Principle", "Policy", "QualityGate", "Pipeline", "Step", "Explanation"] },
+    "metadata": { "$ref": "#/$defs/metadata" },
+    "spec": { "type": "object" }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "Perspective" } } }, "then": { "properties": { "spec": { "$ref": "#/$defs/perspective" } } } },
+    { "if": { "properties": { "kind": { "const": "Principle" } } }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/principle" } } } },
+    { "if": { "properties": { "kind": { "const": "Policy" } } }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/policy" } } } },
+    { "if": { "properties": { "kind": { "const": "QualityGate" } } }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/qualityGate" } } } },
+    { "if": { "properties": { "kind": { "const": "Pipeline" } } }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/pipeline" } } } },
+    { "if": { "properties": { "kind": { "const": "Step" } } }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/step" } } } },
+    { "if": { "properties": { "kind": { "const": "Explanation" } } }, "then": { "required": ["spec"], "properties": { "spec": { "$ref": "#/$defs/explanation" } } } }
+  ],
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 80, "description": "Code: English, kebab-case, unique per kind." },
+    "names": { "type": "array", "items": { "$ref": "#/$defs/name" }, "uniqueItems": true },
+    "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "open": { "type": "string", "minLength": 1, "maxLength": 500, "description": "An open point: what is still open. Stops the check unless explained." },
+    "date": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "metadata": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "title": { "$ref": "#/$defs/text" }
+      },
+      "additionalProperties": false
+    },
+    "perspective": {
+      "type": "object",
+      "description": "A way of looking (Viewpoint). A property of the policy.",
+      "properties": {
+        "description": { "$ref": "#/$defs/text" },
+        "placeholder": { "type": "boolean", "description": "The empty box: which perspective is missing for you?" }
+      },
+      "additionalProperties": false
+    },
+    "principle": {
+      "type": "object",
+      "description": "One statement with what and why. No perspectives and no explain: those are on the policy.",
+      "required": ["statement"],
+      "properties": {
+        "statement": { "$ref": "#/$defs/text" },
+        "partOf": { "$ref": "#/$defs/names", "description": "Principles this principle is part of." },
+        "open": { "$ref": "#/$defs/open" }
+      },
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "description": "The core: the concrete fulfilment of one principle, with the decision in it.",
+      "required": ["principle", "perspectives"],
+      "properties": {
+        "principle": { "$ref": "#/$defs/name" },
+        "perspectives": { "allOf": [{ "$ref": "#/$defs/names" }, { "minItems": 1 }] },
+        "decisions": { "type": "array", "items": { "$ref": "#/$defs/text" }, "uniqueItems": true },
+        "environment": { "$ref": "#/$defs/name" },
+        "subProduct": { "$ref": "#/$defs/name" },
+        "wayOfWorking": { "$ref": "#/$defs/name" },
+        "thresholds": { "type": "object", "description": "The thresholds of the policy; a quality gate checks against them." },
+        "open": { "$ref": "#/$defs/open" }
+      },
+      "additionalProperties": false
+    },
+    "qualityGate": {
+      "type": "object",
+      "description": "A moment where something may or may not pass. Checks one or more policies.",
+      "required": ["policies"],
+      "properties": {
+        "policies": { "$ref": "#/$defs/names" },
+        "beforeSteps": { "$ref": "#/$defs/names", "description": "A gate of a human: comes before these steps." },
+        "approver": { "$ref": "#/$defs/text", "description": "The role that approves; who and how is in the way of working." },
+        "afterSteps": { "$ref": "#/$defs/names", "description": "Derived by FCD-policy: the steps of this gate in pipeline order. Not editable." }
+      },
+      "additionalProperties": false
+    },
+    "pipeline": {
+      "type": "object",
+      "description": "The order of the steps.",
+      "required": ["steps"],
+      "properties": {
+        "steps": { "$ref": "#/$defs/names" },
+        "backlog": { "$ref": "#/$defs/names" }
+      },
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "description": "How it happens. Checks zero or one policy.",
+      "required": ["level"],
+      "properties": {
+        "level": { "enum": ["container", "subProduct"] },
+        "policy": { "$ref": "#/$defs/name" },
+        "gate": { "$ref": "#/$defs/name" },
+        "status": { "enum": ["backlog"] },
+        "after": { "$ref": "#/$defs/name", "description": "For a backlog step: the step it comes after." }
+      },
+      "additionalProperties": false
+    },
+    "explanation": {
+      "type": "object",
+      "description": "The explain of a policy, only there. Approved by a human, with an end date.",
+      "required": ["policy", "rule", "reason"],
+      "properties": {
+        "policy": { "$ref": "#/$defs/name" },
+        "rule": { "$ref": "#/$defs/text", "description": "The check (or the rule of the way of working) that is explained." },
+        "subject": { "$ref": "#/$defs/text", "description": "The object that deviates, as Kind/name." },
+        "reason": { "$ref": "#/$defs/text" },
+        "approver": { "$ref": "#/$defs/text" },
+        "approved": { "$ref": "#/$defs/date" },
+        "until": { "$ref": "#/$defs/date" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

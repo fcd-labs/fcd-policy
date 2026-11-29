@@ -1,0 +1,15 @@
+.claude/settings.local.json
+
+# Local environment files (may contain secrets)
+.env
+.env.local
+
+# Build output (Maven)
+target/
+
+# Scan output of build.sh
+.scan/
+
+# Pipeline runs (fcd)
+.fcd/
+.DS_Store

@@ -1,0 +1,215 @@
+# De eigen pipeline van fcd-policy: FCD-pipeline leest dit bestand met `fcd ci .` (en `fcd up --showcase .`).
+# FCD heeft zijn eigen pipeline; niets uit FCD-demo (besluit sim007 B4, 29 november 2026).
+# Stappen en gates volgen de basis (basis/fcd.fcd.yaml). Drempels, poorten en goedkeuren: besluit sim007 B8.
+# De vier securitystappen kent FCD-pipeline nog niet (besluit sim007 B6: een eigen wijziging in fcd-pipeline).
+---
+apiVersion: fcd/v0
+kind: Factory
+metadata: {name: fcd, title: FCD}
+spec:
+  description: De eigen way of working van Product FCD.
+  showcase: fcd            # houdt de gegevens van FCD apart van de showcases
+  product: fcd
+---
+apiVersion: fcd/v0
+kind: Pipeline
+metadata: {name: pipeline, title: Pipeline}
+spec:
+  uses: {subProduct: fcd-pipeline, version: 0.7.0}
+  trigger: merge-on-main
+  artifact: container
+  deployUnit: SubProduct
+  deployTarget: docker-compose
+  release: {tag: "v{version}", githubRelease: true, notesFrom: CHANGELOG.md}
+  steps: [static-check, unit-tests, contract-test, build, integration-tests, vulnerabilities, secrets, configuration, freshness, sbom-licenses, deploy, end-to-end-tests, release]
+---
+apiVersion: fcd/v0
+kind: Dashboard
+metadata: {name: dashboard, title: Dashboard}
+spec:
+  uses: {subProduct: fcd-dashboard, version: 0.5.0}
+---
+apiVersion: fcd/v0
+kind: SubProduct
+metadata: {name: policy, title: FCD-policy}
+spec: {product: fcd, owner: sim007, repository: fcd-policy}
+---
+apiVersion: fcd/v0
+kind: Container
+metadata: {name: policy-frontend, title: frontend}
+spec: {subProduct: policy, technology: Angular}
+---
+apiVersion: fcd/v0
+kind: Container
+metadata: {name: policy-backend, title: backend}
+spec: {subProduct: policy, technology: Kotlin}
+---
+apiVersion: fcd/v0
+kind: Contract
+metadata: {name: policy-api, title: Frontend en backend van FCD-policy}
+spec:
+  repository: fcd-policy
+  file: contracts/policy-api.openapi.yaml
+  type: OPENAPI
+  between: {from: policy-frontend, to: [policy-backend]}
+  container: policy-backend
+  compatibility: BACKWARD
+---
+apiVersion: fcd/v0
+kind: Contract
+metadata: {name: basis, title: De basis (output voor FCD-pipeline en FCD-dashboard)}
+spec:
+  repository: fcd-policy
+  file: contracts/fcd.schema.json
+  type: JSON
+  between: {from: policy-backend, to: [pipeline, dashboard]}
+  compatibility: BACKWARD
+---
+apiVersion: fcd/v0
+kind: Step
+metadata: {name: static-check, title: Statische controle}
+spec: {gate: code, level: container}
+---
+apiVersion: fcd/v0
+kind: Step
+metadata: {name: unit-tests, title: Unittests}
+spec: {gate: code, level: container}
+---
+apiVersion: fcd/v0
+kind: Step
+metadata: {name: contract-test, title: Contracttest}
+spec: {gate: code, level: container}
+---
+apiVersion: fcd/v0
+kind: Step
+metadata: {name: build, title: Bouwen}
+spec: {gate: build, level: container}
+---
+apiVersion: fcd/v0
+kind: Step
+metadata: {name: integration-tests, title: Integratietests}
+spec:
+  gate: build
+  contractChecks: [not_a_server_error, status_code_conformance, content_type_conformance, response_schema_conformance, response_headers_conformance, negative_data_rejection]
+  maxExamples: 25
+---
+# De vier securitystappen: FCD-pipeline kent ze nog niet (nu één stap security-freshness). Besluit B6.
+apiVersion: fcd/v0
+kind: Step
+metadata: {name: vulnerabilities, title: Kwetsbaarheden}
+spec: {gate: security}
+---
+apiVersion: fcd/v0
+kind: Step
+metadata: {name: secrets, title: Geheimen}
+spec: {gate: security}
+---
+apiVersion: fcd/v0
+kind: Step
+metadata: {name: configuration, title: Configuratie}
+spec: {gate: security}
+---
+apiVersion: fcd/v0
+kind: Step
+metadata: {name: freshness, title: Versheid}
+spec: {gate: security}
+---
+apiVersion: fcd/v0
+kind: Step
+metadata: {name: sbom-licenses, title: SBOM en licenties}
+spec: {gate: security, sbomFormat: cyclonedx-json}
+---
+apiVersion: fcd/v0
+kind: Step
+metadata: {name: deploy, title: Deployen}
+spec: {gate: deploy}
+---
+apiVersion: fcd/v0
+kind: Step
+metadata: {name: end-to-end-tests, title: End-to-end tests}
+spec: {gate: deploy}
+---
+apiVersion: fcd/v0
+kind: Step
+metadata: {name: release, title: Releasen}
+spec: {gate: human}
+---
+apiVersion: fcd/v0
+kind: QualityGate
+metadata: {name: human, title: Goedkeuring}
+spec:
+  beforeSteps: [static-check, release]
+  approval: merge-on-main-with-higher-version   # sim007 merget naar main met een hogere versie
+  approver: sim007
+---
+apiVersion: fcd/v0
+kind: QualityGate
+metadata: {name: code, title: Codegate}
+spec:
+  afterSteps: [static-check, unit-tests, contract-test]
+  thresholds:
+    lintErrors: {max: 0}
+    unitTestsFailed: {max: 0}
+    contractLintErrors: {max: 0}
+    breakingChanges: {withoutNewMajor: 0}
+    versionsConsistent: true
+---
+apiVersion: fcd/v0
+kind: QualityGate
+metadata: {name: build, title: Bouwgate}
+spec:
+  afterSteps: [build, integration-tests]
+  thresholds:
+    integrationTestsFailed: {max: 0}
+---
+apiVersion: fcd/v0
+kind: QualityGate
+metadata: {name: security, title: Securitygate}
+spec:
+  afterSteps: [vulnerabilities, secrets, configuration, freshness, sbom-licenses]
+  thresholds:
+    vulnerabilities: {severities: [CRITICAL, HIGH], onlyWithFix: true, max: 0}
+    secrets: {max: 0}
+    misconfigurations: {severities: [CRITICAL, HIGH], max: 0}
+    freshness: {maxMajorBehind: 1, undetermined: warn}   # policy: hoogstens één major achter
+    licenses:
+      allowed: [MIT, MIT-0, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, MPL-2.0, EPL-2.0, Unlicense, CC0-1.0, 0BSD]
+      forbidden: [AGPL-3.0, AGPL-3.0-only, AGPL-3.0-or-later, SSPL-1.0, BUSL-1.1]
+      unknown: closed
+---
+apiVersion: fcd/v0
+kind: QualityGate
+metadata: {name: deploy, title: Uitrolgate}
+spec:
+  afterSteps: [deploy, end-to-end-tests]
+  thresholds:
+    readySeconds: {max: 60}
+    endToEndTestsFailed: {max: 0}
+---
+apiVersion: fcd/v0
+kind: Environment
+metadata: {name: werkplek, title: één omgeving}
+spec:
+  composeProjectPrefix: fcd
+  ports: {policy: 8060, dashboard: 8370, registry: 8371}
+---
+# Afwijkingen van de basis voor fcd-policy: nog niet goedgekeurd (geen approver, approved en until); sim007 keurt goed.
+apiVersion: fcd/v0
+kind: Explanation
+metadata: {name: policy-no-database}
+spec: {policy: database-postgresql, subject: fcd-policy, rule: geen database, reason: "De basis staat in een bestand in de lokale clone (intent I1); sim007 commit en pusht."}
+---
+apiVersion: fcd/v0
+kind: Explanation
+metadata: {name: policy-two-layers}
+spec: {policy: layers, subject: fcd-policy, rule: frontend en backend, reason: "Eén gebruiker en één scherm: frontend en backend, geen UX-API."}
+---
+apiVersion: fcd/v0
+kind: Explanation
+metadata: {name: policy-docker-compose}
+spec: {policy: run-on-kubernetes, subject: fcd-policy, rule: docker-compose, reason: "Draait lokaal op de werkplek van sim007 met docker-compose."}
+---
+apiVersion: fcd/v0
+kind: Explanation
+metadata: {name: policy-one-environment}
+spec: {policy: environments-otap, subject: fcd-policy, rule: één omgeving, reason: "mvp0: alleen de werkplek."}

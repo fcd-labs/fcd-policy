@@ -1,0 +1,13 @@
+# Library updates come automatically as a pull request and go through the same pipeline
+# (tested locally with `fcd ci` before the merge).
+version: 2
+updates:
+  - package-ecosystem: maven
+    directories: ["/policy/backend"]
+    schedule: { interval: weekly }
+  - package-ecosystem: npm
+    directories: ["/policy/frontend", "/e2e"]
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directories: ["/policy/frontend", "/policy/backend", "/e2e"]
+    schedule: { interval: weekly }

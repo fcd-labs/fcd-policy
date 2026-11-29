@@ -1,0 +1,11 @@
+# Override for short-lived environments of the pipeline (integration tests, local runs before a push):
+# no host ports, and the basis in memory (filled from the test basis), so it never touches a real basis.
+services:
+  policy-frontend:
+    ports: !reset []
+  policy-backend:
+    volumes: !override
+      - ./e2e/fixtures:/seed:ro
+    tmpfs:
+      - /tmp
+      - /data/basis:uid=10001,gid=10001

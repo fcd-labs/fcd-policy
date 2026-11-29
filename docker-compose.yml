@@ -1,0 +1,48 @@
+# Sub-product FCD-policy: the unit of deployment. Always deployed as a whole.
+# Versions come from versions.env: docker compose --env-file versions.env ...
+#
+# Where the basis is (BASIS_DIR):
+# - the real basis in this clone (sim007): BASIS_DIR=./basis
+# - default (the Pipeline, test): a volume, filled once from the test basis e2e/fixtures/fcd.fcd.yaml
+
+# Least privilege for every container.
+x-hardening: &hardening
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+
+services:
+  policy-frontend:
+    <<: *hardening
+    build:
+      context: ./policy/frontend
+    image: fcd/policy-frontend:${POLICY_FRONTEND_VERSION:?use --env-file versions.env}
+    ports:
+      # Only on this machine: FCD-policy has no login (N5).
+      - "127.0.0.1:${PORT_POLICY:-8060}:8080"
+    depends_on:
+      - policy-backend
+
+  policy-backend:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: policy/backend/Dockerfile
+      args:
+        APP_VERSION: ${POLICY_BACKEND_VERSION:?use --env-file versions.env}
+    image: fcd/policy-backend:${POLICY_BACKEND_VERSION:?use --env-file versions.env}
+    # No host port: only reachable inside the Docker network.
+    environment:
+      BASIS_PATH: /data/basis/fcd.fcd.yaml
+      SEED_FROM: /seed/fcd.fcd.yaml
+    volumes:
+      - ${BASIS_DIR:-policy-basis}:/data/basis
+      - ./e2e/fixtures:/seed:ro
+
+volumes:
+  policy-basis:

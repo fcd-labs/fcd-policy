@@ -1,0 +1,10 @@
+# The backend is built with the repository root as context: only what it needs.
+**/node_modules
+**/target
+**/dist
+**/.angular
+.git
+.fcd
+.scan
+e2e
+doc
