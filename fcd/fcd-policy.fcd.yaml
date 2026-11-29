@@ -127,7 +127,8 @@ spec: {gate: deploy}
 apiVersion: fcd/v0
 kind: Step
 metadata: {name: end-to-end-tests, title: End-to-end tests}
-spec: {gate: deploy}
+# Alle scenario's S1 t/m S6 (alle tests). Leeg kan nog niet: fcd-pipeline 0.7.0 stopt dan met bash 3.2.
+spec: {gate: deploy, grep: "S[1-6]"}
 ---
 apiVersion: fcd/v0
 kind: Step
