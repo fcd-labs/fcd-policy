@@ -371,7 +371,7 @@
           <input
             name="title"
             [(ngModel)]="form.title"
-            (blur)="suggestName()"
+            (ngModelChange)="suggestName()"
             data-testid="f-title"
           />
         </label>
@@ -382,7 +382,7 @@
           <input
             name="statement"
             [(ngModel)]="form.statement"
-            (blur)="suggestName()"
+            (ngModelChange)="suggestName()"
             data-testid="f-statement"
           />
         </label>

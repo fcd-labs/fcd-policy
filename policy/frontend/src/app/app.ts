@@ -357,9 +357,13 @@ export class App {
     return NAME.test(this.form.name);
   }
 
+  private suggested = '';
+
+  /** While typing a title of a new object: a name in code, until the user types a name of their own. */
   protected suggestName(): void {
-    if (!this.selected() && !this.form.name)
-      this.form.name = toName(this.form.title || this.form.statement);
+    if (this.selected() || (this.form.name && this.form.name !== this.suggested)) return;
+    this.suggested = toName(this.form.title || this.form.statement);
+    this.form.name = this.suggested;
   }
 
   protected submit(): void {

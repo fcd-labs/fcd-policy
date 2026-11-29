@@ -23,6 +23,12 @@ async function submit(page: Page) {
   await expect(page.getByTestId('save')).toBeEnabled();
 }
 
+/** Adds to the change; the check may still stop (such as a principle without a policy yet). */
+async function add(page: Page) {
+  await page.getByTestId('submit').click();
+  await expect(page.getByTestId('pending')).toBeVisible();
+}
+
 async function save(page: Page) {
   await page.getByTestId('save').click();
   await expect(page.getByTestId('message')).toContainText('Vastgelegd');
@@ -67,7 +73,7 @@ test('S1 a principle with a policy, in a gate, with a step', async ({ page, requ
   await editor(page, 'Principle');
   await page.getByTestId('f-statement').fill(`Observability ${run}`);
   await page.getByTestId('f-name').fill(principle);
-  await submit(page);
+  await add(page);
 
   await editor(page, 'Policy');
   await page.getByTestId('f-title').fill(`Logs centraal ${run}`);
