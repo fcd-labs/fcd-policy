@@ -1,6 +1,6 @@
 # Intent: FCD-policy
 
-versie 0.1.0 · mijlpaal mvp0 · status concept · eigenaar sim007 · 2026-11-29
+versie 0.2.0 · mijlpaal mvp0 · status opgeleverd · eigenaar sim007 · 2026-11-30
 
 Subproduct FCD-policy (repo fcd-policy) van Product FCD. De basis begint met het document Principles en policies FCD (perspectieven, principles, policies, quality gates en stappen). Het datamodel volgt het ERD op de site.
 
@@ -64,14 +64,14 @@ Niet (in mvp0):
 
 ### Interfaces
 
-- **I1.** FCD-policy leest en schrijft de basis (`fcd.fcd.yaml`) in de lokale clone van zijn eigen repo fcd-policy. sim007 commit en pusht zelf; daarna neemt FCD-pipeline het over. FCD-policy doet niets met git. Eén of meer bestanden: keuze van de bouwer, met uitleg.
+- **I1.** FCD-policy leest en schrijft de basis (`fcd.fcd.yaml`) in de lokale clone van zijn eigen repo fcd-policy. sim007 commit en pusht zelf; daarna neemt FCD-pipeline het over. FCD-policy doet niets met git. Eén of meer bestanden: keuze van de bouwer, met uitleg. Gekozen: één bestand, `basis/fcd.fcd.yaml` (uitleg in `doc/changes/archive/2026-11-30-voorstel-mvp0.md`, hoofdstuk 2).
 - **I2.** FCD-pipeline leest de output.
 - **I3.** FCD-dashboard leest de output.
 - **I4.** De generator van de plaat leest de output (de plaat zelf: N1).
 
 ### Architectuur
 
-De architectuur zit in de policies van de basis. Voorlopig volgt FCD-policy de architectuur van sk-bestellen.
+De architectuur zit in de policies van de basis. Voorlopig volgt FCD-policy de architectuur van sk-bestellen. FCD-policy heeft een eigen pipeline, los van FCD-demo: `fcd/fcd-policy.fcd.yaml` (besluit sim007, 29 november 2026).
 
 ---
 
@@ -83,3 +83,10 @@ De architectuur zit in de policies van de basis. Voorlopig volgt FCD-policy de a
 - De kopie van de basis naar fcd (N6).
 - FCD-demo opnieuw opbouwen vanuit de basis (gates, stappen en afwijkingen van FCD-demo).
 - Open: situatie 1 en 3 in één iteratie of na elkaar.
+
+---
+
+## Versies
+
+- **0.2.0** (2026-11-30): mvp0 opgeleverd volgens `doc/changes/archive/2026-11-30-voorstel-mvp0.md`. Verwerkt: de keuze voor één bestand (I1) en de eigen pipeline (Architectuur).
+- **0.1.0** (2026-11-29): eerste versie.

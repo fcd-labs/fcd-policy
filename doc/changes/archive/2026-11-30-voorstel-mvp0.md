@@ -1,8 +1,8 @@
 # Voorstel mvp0: FCD-policy
 
-versie 0.1.0 · mijlpaal mvp0 · status goedgekeurd door sim007 (29 november 2026) · in uitvoering · 2026-11-29
+versie 0.1.0 · mijlpaal mvp0 · status opgeleverd (30 november 2026), verwerkt in `doc/intent.md` 0.2.0 · goedgekeurd door sim007 op 29 november 2026
 
-Bron: `doc/intent.md` (W1 t/m W4, S1 t/m S6) en `doc/principles-en-policies-fcd-export.md`. Het datamodel volgt het ERD "Principles, perspectieven en policies" op de site (`fcd`, main `d0f6d67`, #65). De startinhoud staat volledig in [basis/fcd.fcd.yaml](../../basis/fcd.fcd.yaml), de eigen pipeline in [fcd/fcd-policy.fcd.yaml](../../fcd/fcd-policy.fcd.yaml).
+Bron: `doc/intent.md` (W1 t/m W4, S1 t/m S6) en `doc/principles-en-policies-fcd-export.md`. Het datamodel volgt het ERD "Principles, perspectieven en policies" op de site (`fcd`, main `d0f6d67`, #65). De startinhoud staat volledig in [basis/fcd.fcd.yaml](../../../basis/fcd.fcd.yaml), de eigen pipeline in [fcd/fcd-policy.fcd.yaml](../../../fcd/fcd-policy.fcd.yaml).
 
 Na akkoord: bouwen, daarna de repository `fcd-labs/fcd-policy` op GitHub aanmaken en pushen. Er is nog niets aangemaakt of gepusht; alleen de lokale map `fcd-policy/` met `doc/` bestaat.
 
@@ -26,7 +26,7 @@ Nog te besluiten:
 | # | Vraag | Voorstel |
 |---|---|---|
 | B6 | De eigen pipeline heeft vier securitystappen (Kwetsbaarheden, Geheimen, Configuratie, Versheid). FCD-pipeline voert een stap uit met een functie die zo heet als de stap (`step_<naam>`); nu bestaat alleen `step_security_freshness`, die de vier samen doet. Met alleen configuratie loopt de run dus vast op `vulnerabilities`. | Een eigen wijziging in fcd-pipeline: vier stappen `vulnerabilities`, `secrets`, `configuration`, `freshness`, uit de bestaande code gesplitst. `security-freshness` blijft werken voor wie hem nog gebruikt. Eerst een voorstel in fcd-pipeline, apart van fcd-policy; fcd-policy wacht daarop vóór de eerste groene run. |
-| B8 | Drempels, licentielijst, poorten en de manier van goedkeuren van de eigen pipeline staan niet in het document. | Zoals in [fcd/fcd-policy.fcd.yaml](../../fcd/fcd-policy.fcd.yaml): alles 0 fouten, kwetsbaarheden en configuratie CRITICAL/HIGH, hoogstens één major achter (uit de policy), Goedkeuring via merge op main met een hogere versie, door sim007. |
+| B8 | Drempels, licentielijst, poorten en de manier van goedkeuren van de eigen pipeline staan niet in het document. | Zoals in [fcd/fcd-policy.fcd.yaml](../../../fcd/fcd-policy.fcd.yaml): alles 0 fouten, kwetsbaarheden en configuratie CRITICAL/HIGH, hoogstens één major achter (uit de policy), Goedkeuring via merge op main met een hogere versie, door sim007. |
 
 ---
 
@@ -78,7 +78,7 @@ FCD-policy schrijft het hele bestand, in een vaste volgorde: Perspective, Princi
 
 ## 3. De startinhoud
 
-Volledig in [basis/fcd.fcd.yaml](../../basis/fcd.fcd.yaml). Aantallen: 11 perspectieven, 29 principles, 37 policies, 5 quality gates, 18 stappen (13 in de pipeline, 5 backlog), 9 explains voor open punten. Elk principle heeft een policy; alle verwijzingen bestaan (gecontroleerd).
+Volledig in [basis/fcd.fcd.yaml](../../../basis/fcd.fcd.yaml). Aantallen: 11 perspectieven, 29 principles, 37 policies, 5 quality gates, 18 stappen (13 in de pipeline, 5 backlog), 9 explains voor open punten. Elk principle heeft een policy; alle verwijzingen bestaan (gecontroleerd).
 
 Overgenomen zoals het document zegt: de perspectieven (met AI, Operations en het lege vak als `placeholder`), de principles, de policies met principle, perspectieven en gate(s), de gates (Goedkeuring één keer, vóór de eerste stap en vóór Releasen), de stappen met niveau, policy en gate. De vier securitystappen staan apart (Kwetsbaarheden, Geheimen, Configuratie, Versheid).
 
@@ -210,7 +210,7 @@ fcd-policy/
 - FCD-policy doet niets met git (I1). Geen IAM (N5): de backend luistert alleen op localhost.
 - GitHub: openbaar, MIT, topics `fcd`, `full-circle-delivery` (zoals fcd-pipeline en fcd-dashboard).
 
-**De eigen pipeline** (B4): `fcd/fcd-policy.fcd.yaml`, concept in [fcd/fcd-policy.fcd.yaml](../../fcd/fcd-policy.fcd.yaml). FCD-pipeline vindt hem zelf: hij zoekt in `fcd-*/fcd/` naast de repository naar een `SubProduct` met `repository: fcd-policy`. Zo werkt gewoon `../fcd-pipeline/fcd ci .`, zonder FCD-demo en zonder wijziging in fcd-pipeline (behalve B6).
+**De eigen pipeline** (B4): `fcd/fcd-policy.fcd.yaml`, concept in [fcd/fcd-policy.fcd.yaml](../../../fcd/fcd-policy.fcd.yaml). FCD-pipeline vindt hem zelf: hij zoekt in `fcd-*/fcd/` naast de repository naar een `SubProduct` met `repository: fcd-policy`. Zo werkt gewoon `../fcd-pipeline/fcd ci .`, zonder FCD-demo en zonder wijziging in fcd-pipeline (behalve B6).
 - `Factory` met `showcase: fcd`: de gegevens van FCD staan apart van de showcases.
 - Stappen en gates zoals de basis; drempels als voorstel (B8); Goedkeuring via merge op main met een hogere versie, door sim007.
 - `SubProduct` policy met containers `policy-frontend` en `policy-backend`; contracten `policy-api` en `basis` (het schema van de output).
