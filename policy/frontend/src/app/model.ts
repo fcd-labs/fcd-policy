@@ -1,7 +1,13 @@
 // The data of the contract (contracts/policy-api.openapi.yaml); spec as in contracts/fcd.schema.json.
 
 export type Kind =
-  'Perspective' | 'Principle' | 'Policy' | 'QualityGate' | 'Pipeline' | 'Step' | 'Explanation';
+  | 'Perspective'
+  | 'Principle'
+  | 'Policy'
+  | 'QualityGate'
+  | 'Pipeline'
+  | 'Step'
+  | 'Explanation';
 
 export const KINDS: Kind[] = [
   'Perspective',

@@ -84,7 +84,9 @@ fun Application.module(service: PolicyService) {
             call.respond(
                 mapOf(
                     "version" to current.version,
-                    "docs" to current.parsed.basis.docs.map { docView(it.kind, it.name, it.title, it.spec) },
+                    "docs" to
+                        current.parsed.basis.docs
+                            .map { docView(it.kind, it.name, it.title, it.spec) },
                     "check" to check.view(),
                 ),
             )
@@ -151,6 +153,7 @@ private val NAME = Regex("^[a-z0-9]+(-[a-z0-9]+)*$")
 
 private fun operation(n: JsonNode): Operation {
     if (!n.isObject) throw BadRequestException("operation is geen object")
+
     fun text(
         field: String,
         required: Boolean,
@@ -164,7 +167,7 @@ private fun operation(n: JsonNode): Operation {
         if (!v.isTextual || v.asText().length > max) throw BadRequestException("$field is geen tekst (hoogstens $max tekens)")
         return v.asText()
     }
-    val op = Op.entries.firstOrNull { it.name == text("op", true) } ?: throw BadRequestException("op is onbekend")
+    val op = Op.entries.firstOrNull { it.wire == text("op", true) } ?: throw BadRequestException("op is onbekend")
     val kind = Kind.of(text("kind", true)) ?: throw BadRequestException("kind is onbekend")
     val name = text("name", true, 80)!!
     if (!NAME.matches(name)) throw BadRequestException("name is geen kebab-case")

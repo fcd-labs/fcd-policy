@@ -49,15 +49,23 @@ data class Doc(
 ) {
     val key: String get() = "${kind.name}/$name"
 
-    fun text(field: String): String? = spec.get(field)?.takeIf { it.isValueNode && !it.isNull }?.asText()?.takeIf { it.isNotEmpty() }
+    fun text(field: String): String? =
+        spec
+            .get(field)
+            ?.takeIf { it.isValueNode && !it.isNull }
+            ?.asText()
+            ?.takeIf { it.isNotEmpty() }
 
     fun list(field: String): List<String> =
         spec.get(field)?.takeIf { it.isArray }?.mapNotNull { n -> n.takeIf { it.isValueNode }?.asText() } ?: emptyList()
 
     fun bool(field: String): Boolean = spec.get(field)?.asBoolean(false) ?: false
 
-    fun copyWith(title: String? = this.title, spec: ObjectNode = this.spec.deepCopy(), name: String = this.name): Doc =
-        Doc(kind, name, title, spec, null)
+    fun copyWith(
+        title: String? = this.title,
+        spec: ObjectNode = this.spec.deepCopy(),
+        name: String = this.name,
+    ): Doc = Doc(kind, name, title, spec, null)
 
     /** The document as it is written: apiVersion, kind, metadata, spec, in a fixed order. */
     fun toNode(): ObjectNode {

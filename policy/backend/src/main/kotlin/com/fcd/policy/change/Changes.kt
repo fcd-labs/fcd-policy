@@ -10,7 +10,14 @@ import com.fcd.policy.basis.Doc
 import com.fcd.policy.basis.Kind
 import com.fcd.policy.basis.newSpec
 
-enum class Op { add, update, delete, rename }
+enum class Op(
+    val wire: String,
+) {
+    ADD("add"),
+    UPDATE("update"),
+    DELETE("delete"),
+    RENAME("rename"),
+}
 
 data class Operation(
     val op: Op,
@@ -58,12 +65,13 @@ object Changes {
         if (!NAME.matches(op.name)) throw ChangeError("naam '${op.name}' is geen kebab-case")
         val existing = basis.find(op.kind, op.name)
         return when (op.op) {
-            Op.add -> {
+            Op.ADD -> {
                 if (existing != null) throw ChangeError("${op.kind.name} '${op.name}' bestaat al")
                 val spec = clean(op.spec ?: newSpec())
                 Basis(basis.docs + Doc(op.kind, op.name, op.title?.ifBlank { null }, spec))
             }
-            Op.update -> {
+
+            Op.UPDATE -> {
                 existing ?: throw ChangeError("${op.kind.name} '${op.name}' bestaat niet")
                 val updated =
                     existing.copyWith(
@@ -72,7 +80,8 @@ object Changes {
                     )
                 Basis(basis.docs.map { if (it === existing) updated else it })
             }
-            Op.delete -> {
+
+            Op.DELETE -> {
                 existing ?: throw ChangeError("${op.kind.name} '${op.name}' bestaat niet")
                 val users = referrers(basis, op.kind, op.name)
                 if (users.isNotEmpty()) {
@@ -80,7 +89,8 @@ object Changes {
                 }
                 Basis(basis.docs.filterNot { it === existing })
             }
-            Op.rename -> {
+
+            Op.RENAME -> {
                 existing ?: throw ChangeError("${op.kind.name} '${op.name}' bestaat niet")
                 val newName = op.newName ?: throw ChangeError("rename zonder newName")
                 if (!NAME.matches(newName)) throw ChangeError("naam '$newName' is geen kebab-case")

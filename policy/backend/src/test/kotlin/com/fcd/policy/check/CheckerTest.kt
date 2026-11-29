@@ -47,7 +47,7 @@ class CheckerTest {
     fun `an expired explain stops again`() {
         val e = Fixtures.approved().find(Kind.Explanation, "open-tdd")!!
         val s = e.spec.deepCopy().put("until", "2026-11-28")
-        val result = checker.check(change(op(Op.update, Kind.Explanation, "open-tdd", spec = s.toString())), rawNodes = false)
+        val result = checker.check(change(op(Op.UPDATE, Kind.Explanation, "open-tdd", spec = s.toString())), rawNodes = false)
         assertFalse(result.ok)
         assertNotNull(result.findings.firstOrNull { it.rule == Rules.EXPLANATION && it.subject == "Explanation/open-tdd" })
         assertTrue(result.findings.single { it.subject == "Policy/tdd-open" }.stops)
@@ -57,7 +57,7 @@ class CheckerTest {
     fun `an explain on the wrong policy does not count`() {
         val e = Fixtures.approved().find(Kind.Explanation, "open-tdd")!!
         val s = e.spec.deepCopy().put("policy", "unit-testing")
-        val result = checker.check(change(op(Op.update, Kind.Explanation, "open-tdd", spec = s.toString())), rawNodes = false)
+        val result = checker.check(change(op(Op.UPDATE, Kind.Explanation, "open-tdd", spec = s.toString())), rawNodes = false)
         assertTrue(result.findings.single { it.subject == "Policy/tdd-open" }.stops)
     }
 
@@ -65,7 +65,7 @@ class CheckerTest {
     fun `S2 a policy with a principle or perspective that does not exist is not right`() {
         val basis =
             change(
-                op(Op.add, Kind.Policy, "new-policy", "Nieuw", """{"principle":"nope","perspectives":["testing","nope"]}"""),
+                op(Op.ADD, Kind.Policy, "new-policy", "Nieuw", """{"principle":"nope","perspectives":["testing","nope"]}"""),
             )
         val refs = checker.check(basis, rawNodes = false).findings.filter { it.rule == Rules.REFERENCE }
         assertEquals(2, refs.size)
@@ -74,8 +74,14 @@ class CheckerTest {
 
     @Test
     fun `step-gate a step in a gate that does not check its policy`() {
-        val s = Fixtures.approved().find(Kind.Step, "unit-tests")!!.spec.deepCopy().put("gate", "build")
-        val f = checker.check(change(op(Op.update, Kind.Step, "unit-tests", spec = s.toString())), rawNodes = false).findings
+        val s =
+            Fixtures
+                .approved()
+                .find(Kind.Step, "unit-tests")!!
+                .spec
+                .deepCopy()
+                .put("gate", "build")
+        val f = checker.check(change(op(Op.UPDATE, Kind.Step, "unit-tests", spec = s.toString())), rawNodes = false).findings
         val finding = f.single { it.rule == Rules.STEP_GATE }
         assertEquals("Step/unit-tests", finding.subject)
         assertEquals("unit-testing", finding.policy)
@@ -83,21 +89,27 @@ class CheckerTest {
 
     @Test
     fun `principle-policy every principle has a policy`() {
-        val basis = change(op(Op.add, Kind.Principle, "lonely", spec = """{"statement":"Alleen"}"""))
+        val basis = change(op(Op.ADD, Kind.Principle, "lonely", spec = """{"statement":"Alleen"}"""))
         val f = checker.check(basis, rawNodes = false).findings.single { it.rule == Rules.PRINCIPLE_POLICY }
         assertFalse(f.explainable)
     }
 
     @Test
     fun `pipeline-order a step that is not in the pipeline`() {
-        val basis = change(op(Op.add, Kind.Step, "extra", "Extra", """{"level":"container"}"""))
+        val basis = change(op(Op.ADD, Kind.Step, "extra", "Extra", """{"level":"container"}"""))
         assertTrue(checker.check(basis, rawNodes = false).findings.any { it.rule == Rules.PIPELINE_ORDER && it.subject == "Step/extra" })
     }
 
     @Test
     fun `schema a field that the data model does not know`() {
-        val s = Fixtures.approved().find(Kind.Policy, "unit-testing")!!.spec.deepCopy().put("colour", "red")
-        val f = checker.check(change(op(Op.update, Kind.Policy, "unit-testing", spec = s.toString())), rawNodes = false).findings
+        val s =
+            Fixtures
+                .approved()
+                .find(Kind.Policy, "unit-testing")!!
+                .spec
+                .deepCopy()
+                .put("colour", "red")
+        val f = checker.check(change(op(Op.UPDATE, Kind.Policy, "unit-testing", spec = s.toString())), rawNodes = false).findings
         assertTrue(f.any { it.rule == Rules.SCHEMA && it.subject == "Policy/unit-testing" && it.stops && !it.explainable })
     }
 

@@ -44,7 +44,7 @@ object Fixtures {
             s.put("approver", "sim007")
             s.put("approved", TODAY.toString())
             s.put("until", "2026-12-31")
-            Operation(Op.update, Kind.Explanation, e.name, spec = s)
+            Operation(Op.UPDATE, Kind.Explanation, e.name, spec = s)
         }
 
     /** The start content with every open explain approved: a basis whose check goes on. */

@@ -3,8 +3,8 @@ package com.fcd.policy.basis
 import com.fcd.policy.Fixtures
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class BasisYamlTest {
     @Test
@@ -38,14 +38,22 @@ class BasisYamlTest {
     @Test
     fun `kinds are written in a fixed order and fields in a fixed order`() {
         val text = BasisYaml.write(Fixtures.start())
-        val kinds = Regex("^kind: (\\w+)", RegexOption.MULTILINE).findAll(text).map { it.groupValues[1] }.distinct().toList()
+        val kinds =
+            Regex("^kind: (\\w+)", RegexOption.MULTILINE)
+                .findAll(text)
+                .map { it.groupValues[1] }
+                .distinct()
+                .toList()
         assertEquals(Kind.entries.map { it.name }, kinds)
         assertTrue(text.startsWith(BasisYaml.HEADER))
     }
 
     @Test
     fun `a document without kind or name is reported, not dropped silently`() {
-        val parsed = BasisYaml.parse("---\napiVersion: fcd/v0\nkind: Nonsense\nmetadata: {name: x}\n---\napiVersion: fcd/v0\nkind: Policy\n")
+        val parsed =
+            BasisYaml.parse(
+                "---\napiVersion: fcd/v0\nkind: Nonsense\nmetadata: {name: x}\n---\napiVersion: fcd/v0\nkind: Policy\n",
+            )
         assertEquals(2, parsed.unreadable.size)
     }
 

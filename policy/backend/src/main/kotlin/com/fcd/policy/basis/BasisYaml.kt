@@ -54,9 +54,18 @@ object BasisYaml {
             val kind = Kind.of(node.path("kind").asText(null))
             val name = node.path("metadata").path("name").asText("")
             when {
-                !node.isObject -> unreadable += Unreadable(i + 1, "document ${i + 1} is geen object")
-                kind == null -> unreadable += Unreadable(i + 1, "document ${i + 1}: onbekend kind '${node.path("kind").asText("")}'")
-                name.isBlank() -> unreadable += Unreadable(i + 1, "document ${i + 1} (${kind.name}): metadata.name ontbreekt")
+                !node.isObject -> {
+                    unreadable += Unreadable(i + 1, "document ${i + 1} is geen object")
+                }
+
+                kind == null -> {
+                    unreadable += Unreadable(i + 1, "document ${i + 1}: onbekend kind '${node.path("kind").asText("")}'")
+                }
+
+                name.isBlank() -> {
+                    unreadable += Unreadable(i + 1, "document ${i + 1} (${kind.name}): metadata.name ontbreekt")
+                }
+
                 else -> {
                     val spec = node.get("spec") as? ObjectNode ?: newSpec()
                     val title = node.path("metadata").get("title")?.asText()

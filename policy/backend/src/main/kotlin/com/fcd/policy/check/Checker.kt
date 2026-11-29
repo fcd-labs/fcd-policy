@@ -12,7 +12,12 @@ import com.networknt.schema.SpecificationVersion
 import java.time.Clock
 import java.time.LocalDate
 
-enum class Severity { error, warning }
+enum class Severity(
+    val wire: String,
+) {
+    ERROR("error"),
+    WARNING("warning"),
+}
 
 /**
  * One finding of the check. [policies]: the policies an explain may name to let the check go on
@@ -22,13 +27,13 @@ data class Finding(
     val rule: String,
     val subject: String,
     val message: String,
-    val severity: Severity = Severity.error,
+    val severity: Severity = Severity.ERROR,
     val policies: List<String> = emptyList(),
     val explainedBy: String? = null,
 ) {
     val explainable: Boolean get() = policies.isNotEmpty()
     val policy: String? get() = policies.firstOrNull()
-    val stops: Boolean get() = severity == Severity.error && explainedBy == null
+    val stops: Boolean get() = severity == Severity.ERROR && explainedBy == null
 }
 
 data class CheckResult(
@@ -115,7 +120,11 @@ class Checker(
         }
         basis.of(Kind.Policy).forEach { p ->
             p.text("principle")?.let { if (it !in principles) missing(p, "principle", Kind.Principle, it, listOf(p.name)) }
-            p.list("perspectives").filterNot { it in perspectives }.forEach { missing(p, "perspectives", Kind.Perspective, it, listOf(p.name)) }
+            p
+                .list(
+                    "perspectives",
+                ).filterNot { it in perspectives }
+                .forEach { missing(p, "perspectives", Kind.Perspective, it, listOf(p.name)) }
         }
         basis.of(Kind.Principle).forEach { pr ->
             pr.list("partOf").filterNot { it in principles }.forEach { missing(pr, "partOf", Kind.Principle, it) }
@@ -195,12 +204,17 @@ class Checker(
         basis.of(Kind.Step).forEach { s ->
             val isBacklog = s.text("status") == "backlog"
             when {
-                s.name !in steps && s.name !in backlog ->
+                s.name !in steps && s.name !in backlog -> {
                     f += Finding(Rules.PIPELINE_ORDER, s.key, "stap '${s.name}' staat niet in de Pipeline (steps of backlog)")
-                isBacklog && s.name in steps ->
+                }
+
+                isBacklog && s.name in steps -> {
                     f += Finding(Rules.PIPELINE_ORDER, s.key, "stap '${s.name}' is backlog, maar staat in steps")
-                !isBacklog && s.name in backlog ->
+                }
+
+                !isBacklog && s.name in backlog -> {
                     f += Finding(Rules.PIPELINE_ORDER, s.key, "stap '${s.name}' staat in backlog, maar heeft geen status backlog")
+                }
             }
         }
     }
@@ -213,7 +227,12 @@ class Checker(
         basis.of(Kind.Principle).forEach { pr ->
             val own = policiesByPrinciple[pr.name].orEmpty().map { it.name }
             if (own.isEmpty()) {
-                f += Finding(Rules.PRINCIPLE_POLICY, pr.key, "principle '${pr.name}' heeft geen policy (volg je hem niet: een policy met een explain)")
+                f +=
+                    Finding(
+                        Rules.PRINCIPLE_POLICY,
+                        pr.key,
+                        "principle '${pr.name}' heeft geen policy (volg je hem niet: een policy met een explain)",
+                    )
             }
             pr.text("open")?.let { f += Finding(Rules.OPEN, pr.key, "open punt: $it", policies = own) }
         }
@@ -228,7 +247,7 @@ class Checker(
         }
         val used = basis.of(Kind.Policy).flatMap { it.list("perspectives") }.toSet()
         basis.of(Kind.Perspective).filterNot { it.bool("placeholder") || it.name in used }.forEach {
-            f += Finding(Rules.PERSPECTIVE_UNUSED, it.key, "perspectief '${it.title ?: it.name}' heeft nog geen policy", Severity.warning)
+            f += Finding(Rules.PERSPECTIVE_UNUSED, it.key, "perspectief '${it.title ?: it.name}' heeft nog geen policy", Severity.WARNING)
         }
     }
 
@@ -245,7 +264,7 @@ class Checker(
     ): List<Finding> {
         val explains = basis.of(Kind.Explanation).filter { valid(it) }
         return f.map { finding ->
-            if (finding.severity != Severity.error || !finding.explainable) return@map finding
+            if (finding.severity != Severity.ERROR || !finding.explainable) return@map finding
             val match =
                 explains.firstOrNull { e ->
                     e.text("policy") in finding.policies && e.text("rule") == finding.rule &&
@@ -264,10 +283,17 @@ class Checker(
             val missing = listOf("approver", "approved", "until").filter { e.text(it).isNullOrBlank() }
             val until = e.text("until")?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
             when {
-                missing.isNotEmpty() ->
+                missing.isNotEmpty() -> {
                     f += Finding(Rules.EXPLANATION, e.key, "explain '${e.name}' is niet goedgekeurd (ontbreekt: ${missing.joinToString()})")
-                until == null -> f += Finding(Rules.EXPLANATION, e.key, "explain '${e.name}': einddatum is geen datum")
-                until.isBefore(today) -> f += Finding(Rules.EXPLANATION, e.key, "explain '${e.name}' is verlopen op $until")
+                }
+
+                until == null -> {
+                    f += Finding(Rules.EXPLANATION, e.key, "explain '${e.name}': einddatum is geen datum")
+                }
+
+                until.isBefore(today) -> {
+                    f += Finding(Rules.EXPLANATION, e.key, "explain '${e.name}' is verlopen op $until")
+                }
             }
         }
     }
@@ -279,7 +305,7 @@ fun Finding.view(): Map<String, Any?> =
         "rule" to rule,
         "subject" to subject,
         "policy" to policy,
-        "severity" to severity.name,
+        "severity" to severity.wire,
         "message" to message,
         "explainable" to explainable,
         "explainedBy" to explainedBy,

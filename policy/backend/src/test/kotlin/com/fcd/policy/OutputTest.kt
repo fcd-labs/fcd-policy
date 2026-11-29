@@ -73,9 +73,10 @@ class OutputTest {
     fun `every gate after a step can be found the way gates_after does`() {
         val steps = cfgList("Pipeline", "pipeline", "spec/steps")
         val gatesWithLastStep =
-            cfgNames("QualityGate").mapNotNull { g ->
-                cfgList("QualityGate", g, "spec/afterSteps").lastOrNull { it in steps }?.let { g to it }
-            }.toMap()
+            cfgNames("QualityGate")
+                .mapNotNull { g ->
+                    cfgList("QualityGate", g, "spec/afterSteps").lastOrNull { it in steps }?.let { g to it }
+                }.toMap()
         assertEquals(
             mapOf("code" to "contract-test", "build" to "integration-tests", "security" to "sbom-licenses", "deploy" to "end-to-end-tests"),
             gatesWithLastStep,
@@ -114,7 +115,13 @@ class OutputTest {
         docs.forEach { d ->
             assertEquals("fcd/v0", d.path("apiVersion").asText())
             assertTrue(d.path("kind").asText().isNotBlank())
-            assertTrue(d.path("metadata").path("name").asText().isNotBlank())
+            assertTrue(
+                d
+                    .path("metadata")
+                    .path("name")
+                    .asText()
+                    .isNotBlank(),
+            )
         }
     }
 }

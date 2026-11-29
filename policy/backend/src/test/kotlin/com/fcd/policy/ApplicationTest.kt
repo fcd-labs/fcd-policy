@@ -58,7 +58,12 @@ class ApplicationTest {
         basis: JsonNode,
         kind: String,
         name: String,
-    ): ObjectNode = (basis.path("docs") as ArrayNode).first { it.path("kind").asText() == kind && it.path("name").asText() == name }.path("spec").deepCopy()
+    ): ObjectNode =
+        (basis.path("docs") as ArrayNode)
+            .first {
+                it.path("kind").asText() == kind && it.path("name").asText() == name
+            }.path("spec")
+            .deepCopy()
 
     @Test
     fun `health`() =
@@ -177,7 +182,12 @@ class ApplicationTest {
                 )
             assertEquals(HttpStatusCode.OK, res.status, res.bodyAsText())
             val check = json.readTree(res.bodyAsText()).path("check")
-            assertTrue(check.path("findings").any { it.path("subject").asText() == "Policy/half" && it.path("explainedBy").asText() == "open-half" })
+            assertTrue(
+                check.path("findings").any {
+                    it.path("subject").asText() == "Policy/half" &&
+                        it.path("explainedBy").asText() == "open-half"
+                },
+            )
             assertTrue(Files.readString(file).contains("name: open-half"))
         }
 
@@ -193,7 +203,11 @@ class ApplicationTest {
     @Test
     fun `S5 a fault seen later is fixed in FCD-policy and the check is green again`() {
         // The fault: step Unittests in the Bouwgate (as the pipeline would show it), written by hand in the file.
-        val faulty = approvedText.replace(Regex("(name: unit-tests\\n  title: Unittests\\nspec:\\n  level: container\\n  policy: unit-testing\\n  gate: )code"), "$1build")
+        val faulty =
+            approvedText.replace(
+                Regex("(name: unit-tests\\n  title: Unittests\\nspec:\\n  level: container\\n  policy: unit-testing\\n  gate: )code"),
+                "$1build",
+            )
         assertTrue(faulty != approvedText, "the fault was not made")
         withBasis(faulty) { file ->
             val b = basis()
@@ -202,10 +216,19 @@ class ApplicationTest {
             val res =
                 send(
                     "/v1/changes",
-                    changeSet(b.path("version").asText(), mapOf("op" to "update", "kind" to "Step", "name" to "unit-tests", "spec" to spec)),
+                    changeSet(
+                        b.path("version").asText(),
+                        mapOf("op" to "update", "kind" to "Step", "name" to "unit-tests", "spec" to spec),
+                    ),
                 )
             assertEquals(HttpStatusCode.OK, res.status, res.bodyAsText())
-            assertTrue(json.readTree(res.bodyAsText()).path("check").path("ok").asBoolean())
+            assertTrue(
+                json
+                    .readTree(res.bodyAsText())
+                    .path("check")
+                    .path("ok")
+                    .asBoolean(),
+            )
             assertEquals(approvedText, Files.readString(file))
         }
     }
