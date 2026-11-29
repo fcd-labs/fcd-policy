@@ -48,9 +48,9 @@ paths:
       summary: The file as text
       responses:
         '200':
-          description: The file
+          description: The file, as text (YAML with several documents)
           content:
-            application/yaml:
+            text/plain:
               schema: { type: string }
         '404':
           description: There is no file yet

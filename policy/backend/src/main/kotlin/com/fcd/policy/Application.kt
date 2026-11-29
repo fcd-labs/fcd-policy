@@ -96,7 +96,7 @@ fun Application.module(service: PolicyService) {
             if (current.text == null) {
                 call.respond(HttpStatusCode.NotFound, problem("er is nog geen basis"))
             } else {
-                call.respondText(current.text, ContentType.parse("application/yaml"))
+                call.respondText(current.text, ContentType.Text.Plain)
             }
         }
         get("/v1/check") { call.respond(service.check().view()) }
