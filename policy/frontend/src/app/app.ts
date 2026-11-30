@@ -20,6 +20,7 @@ import {
   Doc,
   EXPLAIN_TYPES,
   Finding,
+  explainTypeTitle,
   KIND_TITLES,
   Kind,
   Operation,
@@ -126,6 +127,13 @@ export class App {
   protected readonly grouping = signal<overview.Grouping>('policy');
   protected readonly approveUntil = signal(endOfYear());
   protected readonly explainTypeFilter = signal('');
+  /** The editor of an explain: you choose the policy; then you see all its explains. */
+  protected readonly explainPolicy = signal('');
+  protected readonly policyExplains = computed(() =>
+    overview
+      .ofKind(this.docs(), 'Explanation')
+      .filter((e) => text(e.spec, 'policy') === this.explainPolicy()),
+  );
   protected readonly explainTypes = EXPLAIN_TYPES;
 
   // The editor.
@@ -291,6 +299,7 @@ export class App {
   protected explainFinding(f: Finding): void {
     const d = explainFor(this.docs(), f.rule, f.policy ?? '');
     this.kind.set('Explanation');
+    this.explainPolicy.set(f.policy ?? '');
     this.selected.set('');
     this.form = {
       ...emptyForm(),
@@ -301,14 +310,29 @@ export class App {
     this.tab.set('edit');
   }
 
-  /** How an object is shown in the choice: an explain by its policy (and rule), it has no name of its own. */
-  protected optionTitle(d: Doc): string {
-    if (d.kind === 'Principle') return text(d.spec, 'statement') || d.name;
-    if (d.kind === 'Explanation') {
-      const rule = text(d.spec, 'rule');
-      return `${overview.titleOf(this.docs(), 'Policy', text(d.spec, 'policy'))}${rule ? ` (${rule})` : ''}`;
-    }
-    return d.title || d.name;
+  /** The explains of a policy, for the choice: how many there are. */
+  protected explainCount(policy: string): number {
+    return overview
+      .ofKind(this.docs(), 'Explanation')
+      .filter((e) => text(e.spec, 'policy') === policy).length;
+  }
+
+  /** You choose the policy of an explain; with exactly one explain it opens, otherwise a new one. */
+  protected choosePolicy(policy: string): void {
+    this.explainPolicy.set(policy);
+    const own = this.policyExplains();
+    if (own.length === 1) this.select(own[0].name);
+    else this.newExplain();
+  }
+
+  protected newExplain(): void {
+    this.selected.set('');
+    this.renameTo = '';
+    this.form = { ...emptyForm(), policy: this.explainPolicy() };
+  }
+
+  protected typeTitle(d: Doc): string {
+    return explainTypeTitle(text(d.spec, 'type'));
   }
 
   protected edit(kind: Kind, name: string): void {
@@ -321,6 +345,7 @@ export class App {
 
   protected chooseKind(kind: Kind): void {
     this.kind.set(kind);
+    this.explainPolicy.set('');
     this.select('');
   }
 
@@ -328,7 +353,8 @@ export class App {
     this.selected.set(name);
     this.renameTo = name;
     const d = name ? overview.find(this.docs(), this.kind(), name) : undefined;
-    this.form = d ? this.formOf(d) : emptyForm();
+    if (d?.kind === 'Explanation') this.explainPolicy.set(text(d.spec, 'policy'));
+    this.form = d ? this.formOf(d) : { ...emptyForm(), policy: this.explainPolicy() };
   }
 
   private formOf(d: Doc): Form {
@@ -391,6 +417,7 @@ export class App {
     const docs = this.docs();
     const kind = this.kind();
     if (kind === 'Explanation') {
+      f.policy = this.explainPolicy();
       if (!f.policy) {
         this.problem.set({ message: 'Kies de policy van de explain.' });
         return;

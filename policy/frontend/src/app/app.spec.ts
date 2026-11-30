@@ -84,7 +84,7 @@ describe('App', () => {
     expect(groups).toEqual(['Geautomatiseerd testen (1)', 'TDD (1)']);
   });
 
-  it('an explain: you choose its policy and type; it has no name or object of its own', async () => {
+  it('an explain: one choice, the policy; then all its explains and the form', async () => {
     const fixture = await render();
     const el: HTMLElement = fixture.nativeElement;
     (Array.from(el.querySelectorAll('.tabs button')) as HTMLButtonElement[])[1].click();
@@ -95,17 +95,28 @@ describe('App', () => {
     kind.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     await fixture.whenStable();
+    expect(el.querySelector('[data-testid="object"]')).toBeNull();
+    expect(el.querySelector('[data-testid="f-name"]')).toBeNull();
+    expect(el.querySelector('[data-testid="submit"]')).toBeNull();
+    const choice = Array.from(el.querySelectorAll('[data-testid="explain-policy"] option')).map(
+      (o) => o.textContent!.trim(),
+    );
+    expect(choice).toEqual(['kies een policy', 'Unittesten', '? (1 explain)']);
+
+    const policy = el.querySelector('[data-testid="explain-policy"]') as HTMLSelectElement;
+    policy.value = 'tdd-open';
+    policy.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const list = el.querySelector('[data-testid="policy-explains"]')!;
+    expect(list.querySelectorAll('tbody tr').length).toBe(1);
+    expect(list.textContent).toContain('Afwijking');
+    // The only explain of the policy is in the form.
+    expect((el.querySelector('[data-testid="f-rule"]') as HTMLInputElement).value).toBe('open');
     const types = Array.from(el.querySelectorAll('[data-testid="f-type"] option')).map((o) =>
       o.textContent!.trim(),
     );
     expect(types).toEqual(['kies een soort', 'Niet van toepassing', 'Afwijking']);
-    // No name of its own: you choose the policy; FCD-policy makes the name.
-    expect(el.querySelector('[data-testid="f-name"]')).toBeNull();
-    const choice = Array.from(el.querySelectorAll('[data-testid="object"] option')).map((o) =>
-      o.textContent!.trim(),
-    );
-    expect(choice).toEqual(['Nieuw', '? (open)']);
-    expect(el.querySelector('[data-testid="f-subject"]')).toBeNull();
   });
 
   it('S2 offers only existing principles and perspectives for a policy', async () => {

@@ -13,7 +13,7 @@ Wijzigingen van het subproduct FCD-policy, per versie. Formaat: [Keep a Changelo
 
 ### Gewijzigd
 - Explain zonder object (`doc/changes/archive/2026-11-30-explain-zonder-object.md`): het veld `subject` is weg uit het schema en de basis. Een explain verwijst alleen naar zijn policy. fcd-pipeline en fcd-dashboard zijn niet gewijzigd.
-- Scherm: een explain heeft geen eigen naam meer in beeld. Je kiest "Bij welke policy"; de naam maakt FCD-policy zelf (policy en regel). In het overzicht staat een explain bij zijn policy. In Bewerken heet de keuze "Object" nu "Welke policy" (of stap, ...); in Controle heet de kolom "Object" nu "Waar".
+- Scherm: een explain heeft geen eigen naam meer in beeld. In Bewerken kies je bij een explain alleen de policy (één keuze); daaronder staan alle explains van die policy, met Wijzigen en "Nieuwe explain voor deze policy". De naam maakt FCD-policy zelf (policy en regel). In het overzicht staat een explain bij zijn policy. In Bewerken heet de keuze "Object" nu "Welke policy" (of stap, ...); in Controle heet de kolom "Object" nu "Waar".
 
 ## [0.2.0] - 2026-11-30
 

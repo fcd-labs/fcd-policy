@@ -377,250 +377,316 @@
           }
         </select>
       </label>
-      <label
-        >{{
-          kind() === 'Explanation'
-            ? 'Bij welke policy'
-            : 'Welke ' + kindTitles[kind()].toLowerCase()
-        }}
-        <select
-          [ngModel]="selected()"
-          (ngModelChange)="select($event)"
-          name="object"
-          data-testid="object"
-        >
-          <option value="">Nieuw</option>
-          @for (d of objects(); track d.name) {
-            <option [value]="d.name">{{ optionTitle(d) }}</option>
-          }
-        </select>
-      </label>
-    </div>
-
-    <form (ngSubmit)="submit()" class="form">
-      @if (kind() !== 'Principle' && kind() !== 'Explanation') {
-        <label
-          >Titel
-          <input
-            name="title"
-            [(ngModel)]="form.title"
-            (ngModelChange)="suggestName()"
-            data-testid="f-title"
-          />
-        </label>
-      }
-      @if (kind() === 'Principle') {
-        <label
-          >Uitspraak (wat en waarom)
-          <input
-            name="statement"
-            [(ngModel)]="form.statement"
-            (ngModelChange)="suggestName()"
-            data-testid="f-statement"
-          />
-        </label>
-      }
-      @if (kind() !== 'Explanation') {
-        <label
-          >Naam in de code
-          <input
-            name="name"
-            [(ngModel)]="form.name"
-            [readonly]="!!selected()"
-            data-testid="f-name"
-            [class.invalid]="form.name && !nameValid()"
-            placeholder="kebab-case, Engels"
-          />
-        </label>
-      }
-
-      @if (kind() === 'Perspective') {
-        <label>Toelichting <input name="description" [(ngModel)]="form.description" /></label>
-        <label class="check"
-          ><input type="checkbox" name="placeholder" [(ngModel)]="form.placeholder" /> Leeg
-          vak</label
-        >
-      }
-
-      @if (kind() === 'Policy') {
-        <fieldset data-testid="f-principles">
-          <legend>Principles (minimaal één)</legend>
-          @for (p of principleDocs(); track p.name) {
-            <label class="check"
-              ><input
-                type="checkbox"
-                [checked]="form.principles.includes(p.name)"
-                (change)="toggle('principles', p.name)"
-                [attr.data-name]="p.name"
-              />
-              {{ specText(p, 'statement') || p.name }}</label
-            >
-          }
-        </fieldset>
-        <fieldset data-testid="f-perspectives">
-          <legend>Perspectieven (minimaal één)</legend>
-          @for (p of perspectiveDocs(); track p.name) {
-            <label class="check"
-              ><input
-                type="checkbox"
-                [checked]="form.perspectives.includes(p.name)"
-                (change)="toggle('perspectives', p.name)"
-                [attr.data-name]="p.name"
-              />
-              {{ p.title || p.name }}</label
-            >
-          }
-        </fieldset>
-        <fieldset data-testid="f-gates">
-          <legend>Gate(s)</legend>
-          @for (g of gateDocs(); track g.name) {
-            <label class="check"
-              ><input
-                type="checkbox"
-                [checked]="form.gates.includes(g.name)"
-                (change)="toggle('gates', g.name)"
-                [attr.data-name]="g.name"
-              />
-              {{ g.title || g.name }}</label
-            >
-          }
-        </fieldset>
-        <label>Keuzes (met komma's) <input name="decisions" [(ngModel)]="form.decisions" /></label>
-      }
-
-      @if (kind() === 'Policy' || kind() === 'Principle') {
-        <label
-          >Open punt (leeg als het is ingevuld)
-          <input name="open" [(ngModel)]="form.open" data-testid="f-open" />
-        </label>
-      }
-
-      @if (kind() === 'QualityGate') {
-        <fieldset data-testid="f-policies">
-          <legend>Toetst policies</legend>
-          @for (p of policyDocs(); track p.name) {
-            <label class="check"
-              ><input
-                type="checkbox"
-                [checked]="form.policies.includes(p.name)"
-                (change)="toggle('policies', p.name)"
-                [attr.data-name]="p.name"
-              />
-              {{ p.title || p.name }}</label
-            >
-          }
-        </fieldset>
-        <fieldset>
-          <legend>Staat vóór stappen (goedkeuring door een mens)</legend>
-          @for (s of stepNames(); track s) {
-            <label class="check"
-              ><input
-                type="checkbox"
-                [checked]="form.beforeSteps.includes(s)"
-                (change)="toggle('beforeSteps', s)"
-              />
-              {{ title('Step', s) }}</label
-            >
-          }
-        </fieldset>
-        <label>Goedkeurder (rol) <input name="approver" [(ngModel)]="form.approver" /></label>
-      }
-
-      @if (kind() === 'Step') {
-        <label
-          >Niveau
-          <select name="level" [(ngModel)]="form.level" data-testid="f-level">
-            <option value="container">container</option>
-            <option value="subProduct">subproduct</option>
-          </select>
-        </label>
-        <label
-          >Toetst policy
-          <select name="policy" [(ngModel)]="form.policy" data-testid="f-policy">
-            <option value="">geen</option>
-            @for (p of policyDocs(); track p.name) {
-              <option [value]="p.name">{{ p.title || p.name }}</option>
-            }
-          </select>
-        </label>
-        <label
-          >Gate
-          <select name="gate" [(ngModel)]="form.gate" data-testid="f-gate">
-            <option value="">geen</option>
-            @for (g of gateDocs(); track g.name) {
-              <option [value]="g.name">{{ g.title || g.name }}</option>
-            }
-          </select>
-        </label>
-        <label
-          >Plek in de pipeline
-          <select name="place" [(ngModel)]="form.place" data-testid="f-place">
-            <option value="first">als eerste</option>
-            @for (s of stepNames(); track s) {
-              @if (s !== form.name) {
-                <option [value]="'after:' + s">na {{ title('Step', s) }}</option>
-              }
-            }
-            <option value="backlog">backlog (nog niet gebouwd)</option>
-          </select>
-        </label>
-      }
-
       @if (kind() === 'Explanation') {
         <label
           >Policy
-          <select name="policy" [(ngModel)]="form.policy" data-testid="f-policy">
+          <select
+            [ngModel]="explainPolicy()"
+            (ngModelChange)="choosePolicy($event)"
+            name="explainPolicy"
+            data-testid="explain-policy"
+          >
             <option value="">kies een policy</option>
             @for (p of policyDocs(); track p.name) {
-              <option [value]="p.name">{{ p.title || p.name }} ({{ p.name }})</option>
+              <option [value]="p.name">
+                {{ p.title || p.name
+                }}{{ explainCount(p.name) ? ' (' + explainCount(p.name) + ' explain)' : '' }}
+              </option>
             }
           </select>
         </label>
+      } @else {
         <label
-          >Soort explain
-          <select name="type" [(ngModel)]="form.type" data-testid="f-type">
-            <option value="">kies een soort</option>
-            @for (t of explainTypes; track t.value) {
-              <option [value]="t.value">{{ t.title }}</option>
+          >Welke {{ kindTitles[kind()].toLowerCase() }}
+          <select
+            [ngModel]="selected()"
+            (ngModelChange)="select($event)"
+            name="object"
+            data-testid="object"
+          >
+            <option value="">Nieuw</option>
+            @for (d of objects(); track d.name) {
+              <option [value]="d.name">
+                {{
+                  kind() === 'Principle' ? specText(d, 'statement') || d.name : d.title || d.name
+                }}
+              </option>
             }
           </select>
         </label>
-        <label>Regel <input name="rule" [(ngModel)]="form.rule" data-testid="f-rule" /></label>
-        <label
-          >Reden <input name="reason" [(ngModel)]="form.reason" data-testid="f-reason"
-        /></label>
-        <label class="check"
-          ><input
-            type="checkbox"
-            name="approve"
-            [(ngModel)]="form.approve"
-            data-testid="f-approve"
-          />
-          Goedgekeurd door sim007</label
-        >
-        <label>Tot <input type="date" name="until" [(ngModel)]="form.until" /></label>
       }
+    </div>
 
-      <div class="actions">
-        <button type="submit" class="primary" data-testid="submit" [disabled]="busy()">
-          {{ selected() ? 'Wijziging toevoegen' : 'Toevoegen' }}
-        </button>
-        @if (selected()) {
-          <button type="button" (click)="remove()" data-testid="remove" [disabled]="busy()">
-            Verwijderen
-          </button>
-          @if (kind() !== 'Explanation') {
-            <span class="rename">
-              <input name="renameTo" [(ngModel)]="renameTo" aria-label="Nieuwe naam" />
-              <button type="button" (click)="rename()" [disabled]="busy()">Hernoemen</button>
-            </span>
-          }
+    @if (kind() === 'Explanation' && explainPolicy()) {
+      <section class="policy-explains" data-testid="policy-explains">
+        <h3>Explains van deze policy</h3>
+        @if (policyExplains().length) {
+          <table>
+            <thead>
+              <tr>
+                <th>Soort</th>
+                <th>Regel</th>
+                <th>Reden</th>
+                <th>Goedgekeurd</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (e of policyExplains(); track e.name) {
+                <tr [class.active]="selected() === e.name">
+                  <td>{{ typeTitle(e) }}</td>
+                  <td>
+                    <code>{{ specText(e, 'rule') }}</code>
+                  </td>
+                  <td>{{ specText(e, 'reason') }}</td>
+                  <td>
+                    {{
+                      specText(e, 'approver')
+                        ? specText(e, 'approver') + ' tot ' + specText(e, 'until')
+                        : 'nee'
+                    }}
+                  </td>
+                  <td>
+                    @if (selected() !== e.name) {
+                      <button type="button" class="link" (click)="select(e.name)">Wijzigen</button>
+                    } @else {
+                      <span class="muted">in het formulier</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="muted">Nog geen explain.</p>
         }
-      </div>
-      <p class="muted">
-        Een wijziging wordt eerst een preview. Pas met Vastleggen schrijft FCD-policy het bestand.
-      </p>
-    </form>
+        @if (selected()) {
+          <button type="button" (click)="newExplain()" data-testid="new-explain">
+            Nieuwe explain voor deze policy
+          </button>
+        }
+      </section>
+    }
+
+    @if (kind() !== 'Explanation' || explainPolicy()) {
+      <form (ngSubmit)="submit()" class="form">
+        @if (kind() !== 'Principle' && kind() !== 'Explanation') {
+          <label
+            >Titel
+            <input
+              name="title"
+              [(ngModel)]="form.title"
+              (ngModelChange)="suggestName()"
+              data-testid="f-title"
+            />
+          </label>
+        }
+        @if (kind() === 'Principle') {
+          <label
+            >Uitspraak (wat en waarom)
+            <input
+              name="statement"
+              [(ngModel)]="form.statement"
+              (ngModelChange)="suggestName()"
+              data-testid="f-statement"
+            />
+          </label>
+        }
+        @if (kind() !== 'Explanation') {
+          <label
+            >Naam in de code
+            <input
+              name="name"
+              [(ngModel)]="form.name"
+              [readonly]="!!selected()"
+              data-testid="f-name"
+              [class.invalid]="form.name && !nameValid()"
+              placeholder="kebab-case, Engels"
+            />
+          </label>
+        }
+
+        @if (kind() === 'Perspective') {
+          <label>Toelichting <input name="description" [(ngModel)]="form.description" /></label>
+          <label class="check"
+            ><input type="checkbox" name="placeholder" [(ngModel)]="form.placeholder" /> Leeg
+            vak</label
+          >
+        }
+
+        @if (kind() === 'Policy') {
+          <fieldset data-testid="f-principles">
+            <legend>Principles (minimaal één)</legend>
+            @for (p of principleDocs(); track p.name) {
+              <label class="check"
+                ><input
+                  type="checkbox"
+                  [checked]="form.principles.includes(p.name)"
+                  (change)="toggle('principles', p.name)"
+                  [attr.data-name]="p.name"
+                />
+                {{ specText(p, 'statement') || p.name }}</label
+              >
+            }
+          </fieldset>
+          <fieldset data-testid="f-perspectives">
+            <legend>Perspectieven (minimaal één)</legend>
+            @for (p of perspectiveDocs(); track p.name) {
+              <label class="check"
+                ><input
+                  type="checkbox"
+                  [checked]="form.perspectives.includes(p.name)"
+                  (change)="toggle('perspectives', p.name)"
+                  [attr.data-name]="p.name"
+                />
+                {{ p.title || p.name }}</label
+              >
+            }
+          </fieldset>
+          <fieldset data-testid="f-gates">
+            <legend>Gate(s)</legend>
+            @for (g of gateDocs(); track g.name) {
+              <label class="check"
+                ><input
+                  type="checkbox"
+                  [checked]="form.gates.includes(g.name)"
+                  (change)="toggle('gates', g.name)"
+                  [attr.data-name]="g.name"
+                />
+                {{ g.title || g.name }}</label
+              >
+            }
+          </fieldset>
+          <label
+            >Keuzes (met komma's) <input name="decisions" [(ngModel)]="form.decisions"
+          /></label>
+        }
+
+        @if (kind() === 'Policy' || kind() === 'Principle') {
+          <label
+            >Open punt (leeg als het is ingevuld)
+            <input name="open" [(ngModel)]="form.open" data-testid="f-open" />
+          </label>
+        }
+
+        @if (kind() === 'QualityGate') {
+          <fieldset data-testid="f-policies">
+            <legend>Toetst policies</legend>
+            @for (p of policyDocs(); track p.name) {
+              <label class="check"
+                ><input
+                  type="checkbox"
+                  [checked]="form.policies.includes(p.name)"
+                  (change)="toggle('policies', p.name)"
+                  [attr.data-name]="p.name"
+                />
+                {{ p.title || p.name }}</label
+              >
+            }
+          </fieldset>
+          <fieldset>
+            <legend>Staat vóór stappen (goedkeuring door een mens)</legend>
+            @for (s of stepNames(); track s) {
+              <label class="check"
+                ><input
+                  type="checkbox"
+                  [checked]="form.beforeSteps.includes(s)"
+                  (change)="toggle('beforeSteps', s)"
+                />
+                {{ title('Step', s) }}</label
+              >
+            }
+          </fieldset>
+          <label>Goedkeurder (rol) <input name="approver" [(ngModel)]="form.approver" /></label>
+        }
+
+        @if (kind() === 'Step') {
+          <label
+            >Niveau
+            <select name="level" [(ngModel)]="form.level" data-testid="f-level">
+              <option value="container">container</option>
+              <option value="subProduct">subproduct</option>
+            </select>
+          </label>
+          <label
+            >Toetst policy
+            <select name="policy" [(ngModel)]="form.policy" data-testid="f-policy">
+              <option value="">geen</option>
+              @for (p of policyDocs(); track p.name) {
+                <option [value]="p.name">{{ p.title || p.name }}</option>
+              }
+            </select>
+          </label>
+          <label
+            >Gate
+            <select name="gate" [(ngModel)]="form.gate" data-testid="f-gate">
+              <option value="">geen</option>
+              @for (g of gateDocs(); track g.name) {
+                <option [value]="g.name">{{ g.title || g.name }}</option>
+              }
+            </select>
+          </label>
+          <label
+            >Plek in de pipeline
+            <select name="place" [(ngModel)]="form.place" data-testid="f-place">
+              <option value="first">als eerste</option>
+              @for (s of stepNames(); track s) {
+                @if (s !== form.name) {
+                  <option [value]="'after:' + s">na {{ title('Step', s) }}</option>
+                }
+              }
+              <option value="backlog">backlog (nog niet gebouwd)</option>
+            </select>
+          </label>
+        }
+
+        @if (kind() === 'Explanation') {
+          <label
+            >Soort explain
+            <select name="type" [(ngModel)]="form.type" data-testid="f-type">
+              <option value="">kies een soort</option>
+              @for (t of explainTypes; track t.value) {
+                <option [value]="t.value">{{ t.title }}</option>
+              }
+            </select>
+          </label>
+          <label>Regel <input name="rule" [(ngModel)]="form.rule" data-testid="f-rule" /></label>
+          <label
+            >Reden <input name="reason" [(ngModel)]="form.reason" data-testid="f-reason"
+          /></label>
+          <label class="check"
+            ><input
+              type="checkbox"
+              name="approve"
+              [(ngModel)]="form.approve"
+              data-testid="f-approve"
+            />
+            Goedgekeurd door sim007</label
+          >
+          <label>Tot <input type="date" name="until" [(ngModel)]="form.until" /></label>
+        }
+
+        <div class="actions">
+          <button type="submit" class="primary" data-testid="submit" [disabled]="busy()">
+            {{ selected() ? 'Wijziging toevoegen' : 'Toevoegen' }}
+          </button>
+          @if (selected()) {
+            <button type="button" (click)="remove()" data-testid="remove" [disabled]="busy()">
+              Verwijderen
+            </button>
+            @if (kind() !== 'Explanation') {
+              <span class="rename">
+                <input name="renameTo" [(ngModel)]="renameTo" aria-label="Nieuwe naam" />
+                <button type="button" (click)="rename()" [disabled]="busy()">Hernoemen</button>
+              </span>
+            }
+          }
+        </div>
+        <p class="muted">
+          Een wijziging wordt eerst een preview. Pas met Vastleggen schrijft FCD-policy het bestand.
+        </p>
+      </form>
+    }
   </section>
 }
 
