@@ -94,6 +94,16 @@ export interface Problem {
 }
 
 /** A finding stops when it is an error without an explain. */
+/** The type of an explain: not applicable (does not fit this FCD) or a deviation (fits, deliberately not followed). */
+export type ExplainType = 'not-applicable' | 'deviation';
+export const EXPLAIN_TYPES: { value: ExplainType; title: string }[] = [
+  { value: 'not-applicable', title: 'Niet van toepassing' },
+  { value: 'deviation', title: 'Afwijking' },
+];
+export function explainTypeTitle(type: string): string {
+  return EXPLAIN_TYPES.find((t) => t.value === type)?.title ?? 'geen soort';
+}
+
 export function stops(f: Finding): boolean {
   return f.severity === 'error' && !f.explainedBy;
 }

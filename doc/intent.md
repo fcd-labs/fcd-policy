@@ -1,6 +1,6 @@
 # Intent: FCD-policy
 
-versie 0.3.0 · mijlpaal mvp0 · status opgeleverd · eigenaar sim007 · 2026-11-30
+versie 0.4.0 · mijlpaal mvp0 · status opgeleverd · eigenaar sim007 · 2026-11-30
 
 Subproduct FCD-policy (repo fcd-policy) van Product FCD. De basis begint met het document Principles en policies FCD (policies, principles, perspectieven, quality gates en stappen). Het document wordt niet meer onderhouden: FCD-policy is de plek. Het datamodel volgt het ERD op de site.
 
@@ -32,7 +32,7 @@ De plaat, FCD-pipeline en FCD-dashboard kunnen vanuit de output gemaakt worden.
 - **S2. Alleen wat bestaat.** Gegeven een policy, wanneer sim007 er een perspectief of principle aan koppelt, dan kan hij alleen kiezen uit bestaande perspectieven en principles.
 - **S3. Juist en volledig, of een explain.** Gegeven een bestand dat op een punt niet juist of niet volledig is:
   - S3a. zonder explain stopt FCD-policy;
-  - S3b. met een explain gaat FCD-policy juist door, en de explain gaat mee in de output, zodat in het vervolg zichtbaar is waar het stuk loopt.
+  - S3b. met een explain gaat FCD-policy juist door, en de explain gaat mee in de output, zodat in het vervolg zichtbaar is waar het stuk loopt. Een explain is een afwijking (de policy past, maar wordt bewust niet gevolgd) of niet van toepassing (de policy past niet bij deze FCD).
 - **S4. Output.** Gegeven een juist en volledig bestand, wanneer FCD-policy de output maakt, dan kunnen FCD-pipeline en FCD-dashboard die gebruiken.
 - **S5. Terug naar af.** Gegeven een fout in de plaat, FCD-pipeline of FCD-dashboard, wanneer sim007 die ziet, dan herstelt hij die in FCD-policy (de bron), en daarna loopt alles opnieuw.
 - **S6. Preview.** Gegeven een wijziging, wanneer sim007 die wil vastleggen, dan ziet hij vooraf hoe de yaml(s) eruitzien en wat er verandert ten opzichte van nu. Ook kan hij de yaml(s) als leesbaar overzicht (lijst of tabel) nalezen: per policy, en gegroepeerd per principle of per perspectief.
@@ -88,6 +88,7 @@ De architectuur zit in de policies van de basis. Voorlopig volgt FCD-policy de a
 
 ## Versies
 
+- **0.4.0** (2026-11-30): soort explain, volgens `doc/changes/archive/2026-11-30-soort-explain.md`. Verwerkt: S3b.
 - **0.3.0** (2026-11-30): de basis is de policy, volgens `doc/changes/archive/2026-11-30-de-basis-is-de-policy.md`. Verwerkt: S1, S6, W1 en de achtergrond.
 - **0.2.0** (2026-11-30): mvp0 opgeleverd volgens `doc/changes/archive/2026-11-30-voorstel-mvp0.md`. Verwerkt: de keuze voor één bestand (I1) en de eigen pipeline (Architectuur).
 - **0.1.0** (2026-11-29): eerste versie.

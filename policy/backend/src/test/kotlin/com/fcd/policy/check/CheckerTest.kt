@@ -122,7 +122,7 @@ class CheckerTest {
                 Kind.Explanation,
                 "no-why-explained",
                 spec =
-                    """{"policy":"no-why","rule":"policy-principle","reason":"Niet van toepassing",""" +
+                    """{"policy":"no-why","type":"not-applicable","rule":"policy-principle","reason":"Niet van toepassing",""" +
                         """"approver":"sim007","approved":"2026-11-29","until":"2026-12-31"}""",
             )
         val result = checker.check(change(add, explain), rawNodes = false)
@@ -141,6 +141,40 @@ class CheckerTest {
     fun `schema the old field principle is no longer known`() {
         val add = op(Op.ADD, Kind.Policy, "old", "Oud", """{"principle":"tdd","principles":["tdd"],"perspectives":["testing"]}""")
         assertTrue(checker.check(change(add), rawNodes = false).findings.any { it.rule == Rules.SCHEMA && it.subject == "Policy/old" })
+    }
+
+    private fun explainOf(
+        type: String?,
+        policy: String = "tdd-open",
+    ) = op(
+        Op.ADD,
+        Kind.Explanation,
+        "extra-$policy",
+        spec =
+            """{"policy":"$policy",""" + (type?.let { """"type":"$it",""" } ?: "") +
+                """"rule":"open","reason":"Test","approver":"sim007","approved":"2026-11-29","until":"2026-12-31"}""",
+    )
+
+    @Test
+    fun `an explain of each type is right`() {
+        listOf("not-applicable", "deviation").forEach { type ->
+            val result = checker.check(change(explainOf(type)), rawNodes = false)
+            assertTrue(result.ok, "$type: " + result.findings.filter { it.stops })
+        }
+    }
+
+    @Test
+    fun `an explain without a type, or with another type, is a finding`() {
+        listOf(null, "maybe").forEach { type ->
+            val f = checker.check(change(explainOf(type)), rawNodes = false).findings
+            assertTrue(f.any { it.rule == Rules.SCHEMA && it.subject == "Explanation/extra-tdd-open" && it.stops }, "$type: $f")
+        }
+    }
+
+    @Test
+    fun `an explain to a policy that does not exist is a finding`() {
+        val f = checker.check(change(explainOf("deviation", "ghost")), rawNodes = false).findings
+        assertTrue(f.any { it.rule == Rules.REFERENCE && it.subject == "Explanation/extra-ghost" && it.stops })
     }
 
     @Test

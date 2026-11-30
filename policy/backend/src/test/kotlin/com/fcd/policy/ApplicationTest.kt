@@ -173,6 +173,7 @@ class ApplicationTest {
                             "spec" to
                                 mapOf(
                                     "policy" to "half",
+                                    "type" to "deviation",
                                     "rule" to "open",
                                     "reason" to "Volgende week",
                                     "approver" to "sim007",

@@ -17,6 +17,7 @@ import {
 import {
   Basis,
   Doc,
+  EXPLAIN_TYPES,
   Finding,
   KIND_TITLES,
   Kind,
@@ -59,6 +60,7 @@ interface Form {
   policy: string;
   gate: string;
   place: string;
+  type: string;
   rule: string;
   subject: string;
   reason: string;
@@ -93,6 +95,7 @@ function emptyForm(): Form {
     policy: '',
     gate: '',
     place: 'backlog',
+    type: '',
     rule: '',
     subject: '',
     reason: '',
@@ -123,6 +126,8 @@ export class App {
   protected readonly yaml = signal('');
   protected readonly grouping = signal<overview.Grouping>('policy');
   protected readonly approveUntil = signal(endOfYear());
+  protected readonly explainTypeFilter = signal('');
+  protected readonly explainTypes = EXPLAIN_TYPES;
 
   // The editor.
   protected readonly kind = signal<Kind>('Policy');
@@ -149,7 +154,9 @@ export class App {
   protected readonly policyGroups = computed(() => overview.groups(this.docs(), this.grouping()));
   protected readonly gateRows = computed(() => overview.gates(this.docs()));
   protected readonly stepRows = computed(() => overview.steps(this.docs()));
-  protected readonly explainRows = computed(() => overview.explains(this.docs()));
+  protected readonly explainRows = computed(() =>
+    overview.explains(this.docs(), this.explainTypeFilter()),
+  );
 
   protected readonly diffLines = computed(() =>
     (this.preview()?.diff ?? '').split('\n').filter((l) => l.length > 0),
@@ -282,6 +289,11 @@ export class App {
     return explainToApprove(this.docs(), f)?.name ?? '';
   }
 
+  /** The object of an explain is only shown when it is not its own policy (it is filled by Controle). */
+  protected subjectOther(): boolean {
+    return !!this.form.subject && this.form.subject !== `Policy/${this.form.policy}`;
+  }
+
   protected explainFinding(f: Finding): void {
     const d = explainFor(this.docs(), f.rule, f.subject, f.policy ?? '');
     this.kind.set('Explanation');
@@ -340,6 +352,7 @@ export class App {
       policy: text(s, 'policy'),
       gate: text(s, 'gate'),
       place: !place ? 'none' : place.kind === 'after' ? `after:${place.step}` : place.kind,
+      type: text(s, 'type'),
       rule: text(s, 'rule'),
       subject: text(s, 'subject'),
       reason: text(s, 'reason'),
@@ -481,6 +494,7 @@ export class App {
             '',
             clean({
               policy: f.policy,
+              type: f.type,
               rule: f.rule,
               subject: f.subject,
               reason: f.reason,

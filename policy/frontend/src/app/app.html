@@ -299,10 +299,30 @@
         aria-label="Einddatum"
       />
     </p>
+    <div class="chips" role="group" aria-label="Soort" data-testid="explain-filter">
+      <button
+        type="button"
+        [class.active]="explainTypeFilter() === ''"
+        (click)="explainTypeFilter.set('')"
+      >
+        Alle
+      </button>
+      @for (t of explainTypes; track t.value) {
+        <button
+          type="button"
+          [class.active]="explainTypeFilter() === t.value"
+          (click)="explainTypeFilter.set(t.value)"
+          [attr.data-testid]="'explain-filter-' + t.value"
+        >
+          {{ t.title }}
+        </button>
+      }
+    </div>
     <table data-testid="explains">
       <thead>
         <tr>
           <th>Explain</th>
+          <th>Soort</th>
           <th>Policy</th>
           <th>Regel</th>
           <th>Object</th>
@@ -318,6 +338,7 @@
                 {{ r.name }}
               </button>
             </td>
+            <td>{{ r.typeTitle }}</td>
             <td>{{ r.policy }}</td>
             <td>
               <code>{{ r.rule }}</code>
@@ -555,11 +576,19 @@
             }
           </select>
         </label>
-        <label>Regel <input name="rule" [(ngModel)]="form.rule" data-testid="f-rule" /></label>
         <label
-          >Object (Kind/naam)
-          <input name="subject" [(ngModel)]="form.subject" data-testid="f-subject"
-        /></label>
+          >Soort
+          <select name="type" [(ngModel)]="form.type" data-testid="f-type">
+            <option value="">kies een soort</option>
+            @for (t of explainTypes; track t.value) {
+              <option [value]="t.value">{{ t.title }}</option>
+            }
+          </select>
+        </label>
+        <label>Regel <input name="rule" [(ngModel)]="form.rule" data-testid="f-rule" /></label>
+        @if (subjectOther()) {
+          <p class="muted" data-testid="f-subject">Object: {{ form.subject }}</p>
+        }
         <label
           >Reden <input name="reason" [(ngModel)]="form.reason" data-testid="f-reason"
         /></label>

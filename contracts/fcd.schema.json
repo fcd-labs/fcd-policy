@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/fcd-labs/fcd-policy/contracts/fcd.schema.json",
   "title": "The basis of FCD (basis/fcd.fcd.yaml)",
-  "x-version": "0.2.0",
+  "x-version": "0.3.0",
   "description": "Data model of the basis, one schema per YAML document. Follows the ERD 'Policies, principles en perspectieven' of the FCD model. Also the contract of the output for FCD-pipeline and FCD-dashboard: same kinds and field names as they read from fcd-<name>/fcd/*.fcd.yaml.",
   "type": "object",
   "required": ["apiVersion", "kind", "metadata"],
@@ -110,10 +110,11 @@
     },
     "explanation": {
       "type": "object",
-      "description": "The explain of a policy, only there. Approved by a human, with an end date.",
-      "required": ["policy", "rule", "reason"],
+      "description": "The explain of a policy, only there: a separate object that refers to exactly one policy. Not applicable is also an explain. Approved by a human, with an end date.",
+      "required": ["policy", "type", "rule", "reason"],
       "properties": {
         "policy": { "$ref": "#/$defs/name" },
+        "type": { "enum": ["not-applicable", "deviation"], "description": "not-applicable: the policy does not fit this FCD. deviation: the policy fits, but is deliberately not followed." },
         "rule": { "$ref": "#/$defs/text", "description": "The check (or the rule of the way of working) that is explained." },
         "subject": { "$ref": "#/$defs/text", "description": "The object that deviates, as Kind/name." },
         "reason": { "$ref": "#/$defs/text" },

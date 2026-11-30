@@ -62,7 +62,13 @@ export const DOCS: Doc[] = [
   {
     kind: 'Explanation',
     name: 'open-tdd',
-    spec: { policy: 'tdd-open', rule: 'open', subject: 'Policy/tdd-open', reason: 'Open punt' },
+    spec: {
+      policy: 'tdd-open',
+      type: 'deviation',
+      rule: 'open',
+      subject: 'Policy/tdd-open',
+      reason: 'Open punt',
+    },
   },
 ].map((d) => ({ spec: {}, ...d }) as Doc);
 

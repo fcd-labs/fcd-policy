@@ -1,5 +1,5 @@
 // The readable overview (S6): tables like the document Principles en policies FCD, built from the docs.
-import { Doc, Finding, Kind, list, stops, text } from './model';
+import { Doc, Finding, Kind, explainTypeTitle, list, stops, text } from './model';
 
 export interface PolicyRow {
   name: string;
@@ -56,6 +56,8 @@ export interface StepRow {
 
 export interface ExplainRow {
   name: string;
+  type: string;
+  typeTitle: string;
   policy: string;
   rule: string;
   subject: string;
@@ -117,7 +119,9 @@ export function policies(docs: Doc[]): PolicyRow[] {
       .map((g) => g.title || g.name),
     decisions: list(p.spec, 'decisions'),
     open: text(p.spec, 'open'),
-    explains: explains.filter((e) => text(e.spec, 'policy') === p.name).map((e) => e.name),
+    explains: explains
+      .filter((e) => text(e.spec, 'policy') === p.name)
+      .map((e) => `${e.name} (${explainTypeTitle(text(e.spec, 'type')).toLowerCase()})`),
   }));
 }
 
@@ -197,17 +201,22 @@ export function gates(docs: Doc[]): GateRow[] {
     }));
 }
 
-export function explains(docs: Doc[]): ExplainRow[] {
-  return ofKind(docs, 'Explanation').map((e) => ({
-    name: e.name,
-    policy: titleOf(docs, 'Policy', text(e.spec, 'policy')),
-    rule: text(e.spec, 'rule'),
-    subject: text(e.spec, 'subject'),
-    reason: text(e.spec, 'reason'),
-    approver: text(e.spec, 'approver'),
-    until: text(e.spec, 'until'),
-    approved: !!text(e.spec, 'approver') && !!text(e.spec, 'approved'),
-  }));
+/** The explains, optionally only of one type (not-applicable or deviation). */
+export function explains(docs: Doc[], type = ''): ExplainRow[] {
+  return ofKind(docs, 'Explanation')
+    .filter((e) => !type || text(e.spec, 'type') === type)
+    .map((e) => ({
+      name: e.name,
+      type: text(e.spec, 'type'),
+      typeTitle: explainTypeTitle(text(e.spec, 'type')),
+      policy: titleOf(docs, 'Policy', text(e.spec, 'policy')),
+      rule: text(e.spec, 'rule'),
+      subject: text(e.spec, 'subject'),
+      reason: text(e.spec, 'reason'),
+      approver: text(e.spec, 'approver'),
+      until: text(e.spec, 'until'),
+      approved: !!text(e.spec, 'approver') && !!text(e.spec, 'approved'),
+    }));
 }
 
 /** The findings that stop, for one object (Kind/name). */

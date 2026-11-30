@@ -1,6 +1,15 @@
 import { DOCS } from './fixture';
 import { Doc } from './model';
-import { gates, groups, perspectives, policies, principles, stepOrder, steps } from './overview';
+import {
+  explains,
+  gates,
+  groups,
+  perspectives,
+  policies,
+  principles,
+  stepOrder,
+  steps,
+} from './overview';
 
 describe('overview (S6: readable overview)', () => {
   it('shows a policy with its principles, perspectives and gates by title', () => {
@@ -13,7 +22,7 @@ describe('overview (S6: readable overview)', () => {
   it('marks an open policy and lists its explain', () => {
     const row = policies(DOCS).find((r) => r.name === 'tdd-open')!;
     expect(row.open).toBe('Invulling open');
-    expect(row.explains).toEqual(['open-tdd']);
+    expect(row.explains).toEqual(['open-tdd (afwijking)']);
   });
 
   it('per policy: one group without a title, with all policies', () => {
@@ -73,5 +82,15 @@ describe('overview (S6: readable overview)', () => {
 
   it('orders gates by their place in the pipeline: the gate before the first step comes first', () => {
     expect(gates(DOCS).map((g) => g.name)).toEqual(['human', 'code']);
+  });
+
+  it('shows the type of an explain and filters on it', () => {
+    expect(explains(DOCS)[0]).toMatchObject({
+      name: 'open-tdd',
+      type: 'deviation',
+      typeTitle: 'Afwijking',
+    });
+    expect(explains(DOCS, 'deviation').length).toBe(1);
+    expect(explains(DOCS, 'not-applicable')).toEqual([]);
   });
 });

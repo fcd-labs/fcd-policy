@@ -188,7 +188,9 @@ test('S3a without an explain FCD-policy stops; S3b with an explain it goes on', 
   // S3b: an explain, approved by sim007, lets it go on; it goes along in the output.
   await finding.getByRole('button', { name: 'Explain toevoegen' }).click();
   await expect(page.getByTestId('f-rule')).toHaveValue('open');
-  await expect(page.getByTestId('f-subject')).toHaveValue(`Policy/${policy}`);
+  // The object is its own policy: filled by Controle, not shown.
+  await expect(page.getByTestId('f-subject')).toHaveCount(0);
+  await page.getByTestId('f-type').selectOption('deviation');
   await page.getByTestId('f-reason').fill('Volgende iteratie');
   await page.getByTestId('f-approve').check();
   await submit(page);
@@ -198,6 +200,7 @@ test('S3a without an explain FCD-policy stops; S3b with an explain it goes on', 
   const text = await fileText(request);
   expect(text).toContain(`policy: ${policy}`);
   expect(text).toContain('reason: Volgende iteratie');
+  expect(text).toMatch(new RegExp(`policy: ${policy}\\n  type: deviation\\n`));
   expect(text).toContain('approver: sim007');
 
   // Clean up: the explain and the policy, in one change.
@@ -264,6 +267,10 @@ test('S6 a preview shows the change before saving, and the overview is readable'
   await page.getByTestId('group-perspective').click();
   await expect(page.locator('[data-group="testing"]')).toContainText('Unittesten');
   await page.getByTestId('group-policy').click();
+  await page.getByTestId('explain-filter-not-applicable').click();
+  await expect(page.getByTestId('explains').locator('tbody tr')).toHaveCount(0);
+  await page.getByTestId('explain-filter-deviation').click();
+  await expect(page.getByTestId('explains')).toContainText('Afwijking');
   await expect(page.getByTestId('gates').locator('tbody tr').first()).toContainText('Goedkeuring');
   await expect(page.getByTestId('steps')).toContainText('Kwetsbaarheden');
   await page.getByRole('button', { name: 'YAML' }).click();

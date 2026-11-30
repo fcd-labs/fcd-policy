@@ -4,6 +4,16 @@ Wijzigingen van het subproduct FCD-policy, per versie. Formaat: [Keep a Changelo
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
+### Toegevoegd
+- Soort explain (`doc/changes/archive/2026-11-30-soort-explain.md`): het veld `type` op elke explain, met `not-applicable` (niet van toepassing) of `deviation` (afwijking). Schema 0.3.0. Zonder geldige soort is het een bevinding. Bij "Explain toevoegen" kies je de soort; in het overzicht staat de soort bij de explain en filter je erop. De 9 explains in de basis zijn `deviation`. De velden die FCD-pipeline leest blijven gelijk.
+- Intent 0.4.0: S3b, een explain is een afwijking of niet van toepassing.
+- Wijziging van de intent vastgelegd, nog niet verwerkt: een exemplaar van FCD-policy per showcase (`doc/changes/exemplaar-per-showcase.md`).
+
+### Gewijzigd
+- Explain-formulier: het Object (`subject`) staat niet meer als veld in beeld. Controle vult het in; het staat er alleen ter informatie als het niet de policy zelf is.
+
 ## [0.2.0] - 2026-11-30
 
 ### Toegevoegd

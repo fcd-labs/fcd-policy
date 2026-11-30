@@ -994,6 +994,7 @@ metadata:
   name: open-layered-structure
 spec:
   policy: layers
+  type: deviation
   rule: open
   subject: Principle/layered-structure
   reason: "Open punt uit het document: principle met een vraagteken."
@@ -1007,6 +1008,7 @@ metadata:
   name: open-static-check
 spec:
   policy: static-check-lint
+  type: deviation
   rule: open
   subject: Principle/open-static-check
   reason: "Open punt uit het document: naam van het principle open."
@@ -1020,6 +1022,7 @@ metadata:
   name: open-tdd
 spec:
   policy: tdd-open
+  type: deviation
   rule: open
   subject: Policy/tdd-open
   reason: "Open punt uit het document: invulling van de policy open."
@@ -1033,6 +1036,7 @@ metadata:
   name: open-test-once-run-many
 spec:
   policy: test-once-run-many-open
+  type: deviation
   rule: open
   subject: Policy/test-once-run-many-open
   reason: "Open punt uit het document: invulling van de policy open."
@@ -1046,6 +1050,7 @@ metadata:
   name: open-single-source-of-truth
 spec:
   policy: single-source-of-truth-open
+  type: deviation
   rule: open
   subject: Policy/single-source-of-truth-open
   reason: "Open punt uit het document: invulling van de policy open."
@@ -1059,6 +1064,7 @@ metadata:
   name: open-everything-as-code
 spec:
   policy: everything-as-code-open
+  type: deviation
   rule: open
   subject: Policy/everything-as-code-open
   reason: "Open punt uit het document: invulling van de policy open."
@@ -1072,6 +1078,7 @@ metadata:
   name: open-out-of-scope
 spec:
   policy: out-of-scope-open
+  type: deviation
   rule: open
   subject: Policy/out-of-scope-open
   reason: "Open punt uit het document: invulling van de policy open, perspectief Kwaliteit met een vraagteken."
@@ -1085,6 +1092,7 @@ metadata:
   name: open-language
 spec:
   policy: language-open
+  type: deviation
   rule: open
   subject: Policy/language-open
   reason: "Open punt uit het document: invulling van de policy open, perspectief Kwaliteit met een vraagteken."
@@ -1098,6 +1106,7 @@ metadata:
   name: open-human-approval
 spec:
   policy: product-owner-approves-start-release
+  type: deviation
   rule: open
   subject: Principle/open-human-approval
   reason: "Open punt: principle van de menselijke goedkeuring nog niet gekozen."

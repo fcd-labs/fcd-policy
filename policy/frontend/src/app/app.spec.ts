@@ -84,6 +84,24 @@ describe('App', () => {
     expect(groups).toEqual(['Geautomatiseerd testen (1)', 'TDD (1)']);
   });
 
+  it('an explain: you choose its type; the object is only shown when it is not its own policy', async () => {
+    const fixture = await render();
+    const el: HTMLElement = fixture.nativeElement;
+    (Array.from(el.querySelectorAll('.tabs button')) as HTMLButtonElement[])[1].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const kind = el.querySelector('[data-testid="kind"]') as HTMLSelectElement;
+    kind.value = 'Explanation';
+    kind.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const types = Array.from(el.querySelectorAll('[data-testid="f-type"] option')).map((o) =>
+      o.textContent!.trim(),
+    );
+    expect(types).toEqual(['kies een soort', 'Niet van toepassing', 'Afwijking']);
+    expect(el.querySelector('[data-testid="f-subject"]')).toBeNull();
+  });
+
   it('S2 offers only existing principles and perspectives for a policy', async () => {
     const fixture = await render();
     const el: HTMLElement = fixture.nativeElement;
