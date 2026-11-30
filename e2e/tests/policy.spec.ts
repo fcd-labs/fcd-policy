@@ -204,7 +204,7 @@ test('S3a without an explain FCD-policy stops; S3b with an explain it goes on', 
   expect(text).toContain('approver: sim007');
 
   // Clean up: the explain and the policy, in one change.
-  await editor(page, 'Explanation', `open-${policy}`);
+  await editor(page, 'Explanation', `${policy}-open`);
   await page.getByTestId('remove').click();
   await editor(page, 'Policy', policy);
   await page.getByTestId('remove').click();

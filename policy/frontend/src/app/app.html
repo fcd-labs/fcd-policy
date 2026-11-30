@@ -321,9 +321,8 @@
     <table data-testid="explains">
       <thead>
         <tr>
-          <th>Explain</th>
-          <th>Soort</th>
           <th>Policy</th>
+          <th>Soort</th>
           <th>Regel</th>
           <th>Reden</th>
           <th>Goedgekeurd</th>
@@ -334,11 +333,10 @@
           <tr>
             <td>
               <button type="button" class="link" (click)="edit('Explanation', r.name)">
-                {{ r.name }}
+                {{ r.policy }}
               </button>
             </td>
             <td>{{ r.typeTitle }}</td>
-            <td>{{ r.policy }}</td>
             <td>
               <code>{{ r.rule }}</code>
             </td>
@@ -380,7 +378,11 @@
         </select>
       </label>
       <label
-        >Welke {{ kindTitles[kind()].toLowerCase() }}
+        >{{
+          kind() === 'Explanation'
+            ? 'Bij welke policy'
+            : 'Welke ' + kindTitles[kind()].toLowerCase()
+        }}
         <select
           [ngModel]="selected()"
           (ngModelChange)="select($event)"
@@ -389,9 +391,7 @@
         >
           <option value="">Nieuw</option>
           @for (d of objects(); track d.name) {
-            <option [value]="d.name">
-              {{ kind() === 'Principle' ? specText(d, 'statement') || d.name : d.title || d.name }}
-            </option>
+            <option [value]="d.name">{{ optionTitle(d) }}</option>
           }
         </select>
       </label>
@@ -420,17 +420,19 @@
           />
         </label>
       }
-      <label
-        >Naam in de code
-        <input
-          name="name"
-          [(ngModel)]="form.name"
-          [readonly]="!!selected()"
-          data-testid="f-name"
-          [class.invalid]="form.name && !nameValid()"
-          placeholder="kebab-case, Engels"
-        />
-      </label>
+      @if (kind() !== 'Explanation') {
+        <label
+          >Naam in de code
+          <input
+            name="name"
+            [(ngModel)]="form.name"
+            [readonly]="!!selected()"
+            data-testid="f-name"
+            [class.invalid]="form.name && !nameValid()"
+            placeholder="kebab-case, Engels"
+          />
+        </label>
+      }
 
       @if (kind() === 'Perspective') {
         <label>Toelichting <input name="description" [(ngModel)]="form.description" /></label>
@@ -575,7 +577,7 @@
           </select>
         </label>
         <label
-          >Soort
+          >Soort explain
           <select name="type" [(ngModel)]="form.type" data-testid="f-type">
             <option value="">kies een soort</option>
             @for (t of explainTypes; track t.value) {
@@ -607,10 +609,12 @@
           <button type="button" (click)="remove()" data-testid="remove" [disabled]="busy()">
             Verwijderen
           </button>
-          <span class="rename">
-            <input name="renameTo" [(ngModel)]="renameTo" aria-label="Nieuwe naam" />
-            <button type="button" (click)="rename()" [disabled]="busy()">Hernoemen</button>
-          </span>
+          @if (kind() !== 'Explanation') {
+            <span class="rename">
+              <input name="renameTo" [(ngModel)]="renameTo" aria-label="Nieuwe naam" />
+              <button type="button" (click)="rename()" [disabled]="busy()">Hernoemen</button>
+            </span>
+          }
         }
       </div>
       <p class="muted">

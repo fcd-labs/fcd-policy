@@ -99,13 +99,18 @@ export function approveOp(explain: Doc, today: string, until: string): Operation
   };
 }
 
-/** A new explain for a finding: on its policy, for its rule; the name comes from the rule and the object. */
-export function explainFor(docs: Doc[], rule: string, subject: string, policy: string): Doc {
-  let name = toName(`${rule}-${subject.split('/')[1] ?? subject}`) || 'explain';
+/** The name of a new explain: made by FCD-policy from its policy and rule (an explain has no name of its own). */
+export function explainName(docs: Doc[], policy: string, rule: string): string {
+  const base = toName(`${policy}-${rule || 'explain'}`) || 'explain';
+  let name = base;
   let i = 2;
-  const base = name;
   while (find(docs, 'Explanation', name)) name = `${base}-${i++}`;
-  return { kind: 'Explanation', name, spec: { policy, rule } };
+  return name;
+}
+
+/** A new explain for a finding: on its policy, for its rule. */
+export function explainFor(docs: Doc[], rule: string, policy: string): Doc {
+  return { kind: 'Explanation', name: explainName(docs, policy, rule), spec: { policy, rule } };
 }
 
 /**

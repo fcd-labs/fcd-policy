@@ -84,7 +84,7 @@ describe('App', () => {
     expect(groups).toEqual(['Geautomatiseerd testen (1)', 'TDD (1)']);
   });
 
-  it('an explain: you choose its type, and it has no object field', async () => {
+  it('an explain: you choose its policy and type; it has no name or object of its own', async () => {
     const fixture = await render();
     const el: HTMLElement = fixture.nativeElement;
     (Array.from(el.querySelectorAll('.tabs button')) as HTMLButtonElement[])[1].click();
@@ -99,6 +99,12 @@ describe('App', () => {
       o.textContent!.trim(),
     );
     expect(types).toEqual(['kies een soort', 'Niet van toepassing', 'Afwijking']);
+    // No name of its own: you choose the policy; FCD-policy makes the name.
+    expect(el.querySelector('[data-testid="f-name"]')).toBeNull();
+    const choice = Array.from(el.querySelectorAll('[data-testid="object"] option')).map((o) =>
+      o.textContent!.trim(),
+    );
+    expect(choice).toEqual(['Nieuw', '? (open)']);
     expect(el.querySelector('[data-testid="f-subject"]')).toBeNull();
   });
 

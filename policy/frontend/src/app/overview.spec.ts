@@ -22,7 +22,7 @@ describe('overview (S6: readable overview)', () => {
   it('marks an open policy and lists its explain', () => {
     const row = policies(DOCS).find((r) => r.name === 'tdd-open')!;
     expect(row.open).toBe('Invulling open');
-    expect(row.explains).toEqual(['open-tdd (afwijking)']);
+    expect(row.explains).toEqual(['afwijking (open)']);
   });
 
   it('per policy: one group without a title, with all policies', () => {

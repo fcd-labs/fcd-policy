@@ -3,6 +3,7 @@ import {
   approveOp,
   clean,
   explainFor,
+  explainName,
   explainToApprove,
   gateOps,
   pipelineOp,
@@ -56,11 +57,18 @@ describe('edits (S1: a form becomes operations)', () => {
     });
   });
 
-  it('proposes an explain for a finding with a free name', () => {
-    expect(explainFor(DOCS, 'open', 'Policy/tdd-open', 'tdd-open')).toMatchObject({
-      name: 'open-tdd-open',
+  it('makes the name of a new explain from its policy and rule (an explain has no name of its own)', () => {
+    expect(explainFor(DOCS, 'open', 'tdd-open')).toMatchObject({
+      name: 'tdd-open-open',
       spec: { policy: 'tdd-open', rule: 'open' },
     });
+    expect(
+      explainName(
+        [...DOCS, { kind: 'Explanation', name: 'tdd-open-open', spec: {} }],
+        'tdd-open',
+        'open',
+      ),
+    ).toBe('tdd-open-open-2');
   });
 
   it('finds the explain that only needs approval, for its open point and for itself', () => {

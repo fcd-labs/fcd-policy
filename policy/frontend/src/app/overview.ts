@@ -120,7 +120,9 @@ export function policies(docs: Doc[]): PolicyRow[] {
     open: text(p.spec, 'open'),
     explains: explains
       .filter((e) => text(e.spec, 'policy') === p.name)
-      .map((e) => `${e.name} (${explainTypeTitle(text(e.spec, 'type')).toLowerCase()})`),
+      .map(
+        (e) => `${explainTypeTitle(text(e.spec, 'type')).toLowerCase()} (${text(e.spec, 'rule')})`,
+      ),
   }));
 }
 

@@ -7,6 +7,7 @@ import {
   approveOp,
   clean,
   explainFor,
+  explainName,
   explainToApprove,
   gateOps,
   pipelineOp,
@@ -288,7 +289,7 @@ export class App {
   }
 
   protected explainFinding(f: Finding): void {
-    const d = explainFor(this.docs(), f.rule, f.subject, f.policy ?? '');
+    const d = explainFor(this.docs(), f.rule, f.policy ?? '');
     this.kind.set('Explanation');
     this.selected.set('');
     this.form = {
@@ -298,6 +299,16 @@ export class App {
       rule: f.rule,
     };
     this.tab.set('edit');
+  }
+
+  /** How an object is shown in the choice: an explain by its policy (and rule), it has no name of its own. */
+  protected optionTitle(d: Doc): string {
+    if (d.kind === 'Principle') return text(d.spec, 'statement') || d.name;
+    if (d.kind === 'Explanation') {
+      const rule = text(d.spec, 'rule');
+      return `${overview.titleOf(this.docs(), 'Policy', text(d.spec, 'policy'))}${rule ? ` (${rule})` : ''}`;
+    }
+    return d.title || d.name;
   }
 
   protected edit(kind: Kind, name: string): void {
@@ -379,6 +390,13 @@ export class App {
     const f = this.form;
     const docs = this.docs();
     const kind = this.kind();
+    if (kind === 'Explanation') {
+      if (!f.policy) {
+        this.problem.set({ message: 'Kies de policy van de explain.' });
+        return;
+      }
+      if (!this.selected()) f.name = explainName(docs, f.policy, f.rule);
+    }
     if (!NAME.test(f.name)) {
       this.problem.set({ message: 'De naam (in code) moet kebab-case zijn, zoals unit-testing.' });
       return;
