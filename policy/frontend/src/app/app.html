@@ -7,11 +7,13 @@
   </div>
   <div class="status" data-testid="status">
     @if (check(); as c) {
-      @if (c.ok) {
-        <span class="badge ok">Juist en volledig</span>
-      } @else {
-        <span class="badge stop">Stopt: {{ stoppingCount() }} zonder explain</span>
-      }
+      <button type="button" class="link" (click)="showTab('check')" title="Naar Controle">
+        @if (c.ok) {
+          <span class="badge ok">Juist en volledig</span>
+        } @else {
+          <span class="badge stop">Stopt: {{ stoppingCount() }} zonder explain</span>
+        }
+      </button>
     }
   </div>
 </header>
@@ -22,6 +24,17 @@
   </button>
   <button type="button" [class.active]="tab() === 'edit'" (click)="showTab('edit')">
     Bewerken
+  </button>
+  <button
+    type="button"
+    data-testid="tab-check"
+    [class.active]="tab() === 'check'"
+    (click)="showTab('check')"
+  >
+    Controle
+    @if (stoppingCount() > 0) {
+      <span class="badge stop">{{ stoppingCount() }}</span>
+    }
   </button>
   <button type="button" [class.active]="tab() === 'yaml'" (click)="showTab('yaml')">YAML</button>
 </nav>
@@ -76,6 +89,7 @@
       @if (!p.canSave) {
         <p class="stop-note">
           Vastleggen kan niet: de controle stopt. Vul het aan, of voeg een explain toe.
+          <button type="button" class="link" (click)="showTab('check')">Naar Controle</button>
         </p>
       }
       <h3>Wat verandert er in de YAML</h3>
@@ -90,50 +104,6 @@
       </details>
     }
   </section>
-}
-
-@if (check(); as c) {
-  @if (c.findings.length > 0) {
-    <section class="findings" aria-label="Controle" data-testid="findings">
-      <h2>Controle</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Regel</th>
-            <th>Object</th>
-            <th>Bevinding</th>
-            <th>Status</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (f of c.findings; track $index) {
-            <tr [class.row-stop]="stops(f)">
-              <td>
-                <code>{{ f.rule }}</code>
-              </td>
-              <td>{{ f.subject }}</td>
-              <td>{{ f.message }}</td>
-              <td>
-                @if (f.explainedBy) {
-                  <span class="badge ok">explain {{ f.explainedBy }}</span>
-                } @else if (f.severity === 'warning') {
-                  <span class="badge warn">melding</span>
-                } @else {
-                  <span class="badge stop">stopt</span>
-                }
-              </td>
-              <td>
-                @if (stops(f) && f.explainable) {
-                  <button type="button" (click)="explainFinding(f)">Explain toevoegen</button>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </section>
-  }
 }
 
 @if (tab() === 'overview') {
@@ -582,4 +552,52 @@
     <h2>basis/fcd.fcd.yaml (op schijf)</h2>
     <pre class="yaml" data-testid="yaml">{{ yaml() }}</pre>
   </section>
+}
+
+@if (tab() === 'check') {
+  @if (check(); as c) {
+    @if (c.findings.length === 0) {
+      <p class="info" data-testid="findings">Geen bevindingen: de basis is juist en volledig.</p>
+    } @else {
+      <section class="findings" aria-label="Controle" data-testid="findings">
+        <h2>Controle</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Regel</th>
+              <th>Object</th>
+              <th>Bevinding</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of c.findings; track $index) {
+              <tr [class.row-stop]="stops(f)">
+                <td>
+                  <code>{{ f.rule }}</code>
+                </td>
+                <td>{{ f.subject }}</td>
+                <td>{{ f.message }}</td>
+                <td>
+                  @if (f.explainedBy) {
+                    <span class="badge ok">explain {{ f.explainedBy }}</span>
+                  } @else if (f.severity === 'warning') {
+                    <span class="badge warn">melding</span>
+                  } @else {
+                    <span class="badge stop">stopt</span>
+                  }
+                </td>
+                <td>
+                  @if (stops(f) && f.explainable) {
+                    <button type="button" (click)="explainFinding(f)">Explain toevoegen</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  }
 }

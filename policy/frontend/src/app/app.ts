@@ -29,7 +29,7 @@ import {
 import * as overview from './overview';
 import { PolicyApi } from './policy-api';
 
-type Tab = 'overview' | 'edit' | 'yaml';
+type Tab = 'overview' | 'edit' | 'check' | 'yaml';
 const EDITABLE: Kind[] = [
   'Perspective',
   'Principle',

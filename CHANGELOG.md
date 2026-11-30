@@ -5,6 +5,7 @@ Wijzigingen van het subproduct FCD-policy, per versie. Formaat: [Keep a Changelo
 ## [Unreleased]
 
 ### Gewijzigd
+- Scherm: de controle heeft een eigen menukeuze **Controle** (met het aantal dat stopt), niet meer onder elk menu. De status bovenaan en de melding bij een wijziging gaan erheen.
 - Eigen pipeline op FCD-pipeline 0.8.0, met de vier securitystappen. De omweg voor bash 3.2 bij de end-to-end tests (`grep`) is weg.
 - Intent 0.2.0: mvp0 opgeleverd. Het voorstel staat in `doc/changes/archive/2026-11-30-voorstel-mvp0.md`.
 

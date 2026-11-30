@@ -160,6 +160,7 @@ test('S3a without an explain FCD-policy stops; S3b with an explain it goes on', 
   // S3a: the change stops; saving is not possible.
   await expect(page.getByTestId('pending')).toContainText('Vastleggen kan niet');
   await expect(page.getByTestId('save')).toBeDisabled();
+  await page.getByTestId('tab-check').click();
   const finding = page.getByTestId('findings').locator('tr', { hasText: `Policy/${policy}` });
   await expect(finding).toContainText('stopt');
 
@@ -170,6 +171,7 @@ test('S3a without an explain FCD-policy stops; S3b with an explain it goes on', 
   await page.getByTestId('f-reason').fill('Volgende iteratie');
   await page.getByTestId('f-approve').check();
   await submit(page);
+  await page.getByTestId('tab-check').click();
   await expect(page.getByTestId('findings').locator('tr', { hasText: `Policy/${policy}` })).toContainText('explain');
   await save(page);
   const text = await fileText(request);

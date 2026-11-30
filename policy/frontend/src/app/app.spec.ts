@@ -23,12 +23,19 @@ describe('App', () => {
 
   afterEach(() => http.verify());
 
-  it('shows that the check stops, and the finding with its rule', async () => {
-    const el: HTMLElement = (await render()).nativeElement;
+  it('shows that the check stops; the findings are under their own menu choice Controle', async () => {
+    const fixture = await render();
+    const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('[data-testid="status"]')!.textContent).toContain(
       'Stopt: 1 zonder explain',
     );
+    expect(el.querySelector('[data-testid="findings"]')).toBeNull();
+    expect(el.querySelector('[data-testid="tab-check"]')!.textContent).toContain('1');
+    (el.querySelector('[data-testid="tab-check"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
     expect(el.querySelector('[data-testid="findings"]')!.textContent).toContain('Policy/tdd-open');
+    expect(el.querySelector('[data-testid="overview"]')).toBeNull();
   });
 
   it('shows the overview tables (S6)', async () => {
