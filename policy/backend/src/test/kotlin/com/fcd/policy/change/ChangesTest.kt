@@ -64,9 +64,8 @@ class ChangesTest {
     }
 
     @Test
-    fun `a rename of a principle changes the subject of an explain`() {
+    fun `a rename of a principle changes it in the principles of its policies`() {
         val b = apply(op(Op.RENAME, Kind.Principle, "layered-structure", newName = "layers-principle"))
-        assertEquals("Principle/layers-principle", b.find(Kind.Explanation, "open-layered-structure")!!.text("subject"))
         assertEquals(listOf("layers-principle"), b.find(Kind.Policy, "layers")!!.list("principles"))
     }
 

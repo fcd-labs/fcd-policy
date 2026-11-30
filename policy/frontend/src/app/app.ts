@@ -62,7 +62,6 @@ interface Form {
   place: string;
   type: string;
   rule: string;
-  subject: string;
   reason: string;
   approve: boolean;
   until: string;
@@ -97,7 +96,6 @@ function emptyForm(): Form {
     place: 'backlog',
     type: '',
     rule: '',
-    subject: '',
     reason: '',
     approve: false,
     until: endOfYear(),
@@ -289,11 +287,6 @@ export class App {
     return explainToApprove(this.docs(), f)?.name ?? '';
   }
 
-  /** The object of an explain is only shown when it is not its own policy (it is filled by Controle). */
-  protected subjectOther(): boolean {
-    return !!this.form.subject && this.form.subject !== `Policy/${this.form.policy}`;
-  }
-
   protected explainFinding(f: Finding): void {
     const d = explainFor(this.docs(), f.rule, f.subject, f.policy ?? '');
     this.kind.set('Explanation');
@@ -303,7 +296,6 @@ export class App {
       name: d.name,
       policy: f.policy ?? '',
       rule: f.rule,
-      subject: f.subject,
     };
     this.tab.set('edit');
   }
@@ -354,7 +346,6 @@ export class App {
       place: !place ? 'none' : place.kind === 'after' ? `after:${place.step}` : place.kind,
       type: text(s, 'type'),
       rule: text(s, 'rule'),
-      subject: text(s, 'subject'),
       reason: text(s, 'reason'),
       approve: !!text(s, 'approver') && !!text(s, 'approved'),
       until: text(s, 'until') || endOfYear(),
@@ -496,7 +487,6 @@ export class App {
               policy: f.policy,
               type: f.type,
               rule: f.rule,
-              subject: f.subject,
               reason: f.reason,
               ...approval,
             }),

@@ -104,7 +104,7 @@ class OutputTest {
 
     @Test
     fun `an explain goes along with the fields the pipeline reads`() {
-        listOf("type", "rule", "subject", "reason", "approver", "until").forEach { f ->
+        listOf("type", "rule", "reason", "approver", "until").forEach { f ->
             assertTrue(cfg("Explanation", "open-tdd", "spec/$f") != null, "explain without $f")
         }
         assertEquals("tdd-open", cfg("Explanation", "open-tdd", "spec/policy"))

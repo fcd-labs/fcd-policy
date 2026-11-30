@@ -325,7 +325,6 @@
           <th>Soort</th>
           <th>Policy</th>
           <th>Regel</th>
-          <th>Object</th>
           <th>Reden</th>
           <th>Goedgekeurd</th>
         </tr>
@@ -343,7 +342,6 @@
             <td>
               <code>{{ r.rule }}</code>
             </td>
-            <td>{{ r.subject }}</td>
             <td>{{ r.reason }}</td>
             <td>
               @if (r.approved) {
@@ -382,7 +380,7 @@
         </select>
       </label>
       <label
-        >Object
+        >Welke {{ kindTitles[kind()].toLowerCase() }}
         <select
           [ngModel]="selected()"
           (ngModelChange)="select($event)"
@@ -586,9 +584,6 @@
           </select>
         </label>
         <label>Regel <input name="rule" [(ngModel)]="form.rule" data-testid="f-rule" /></label>
-        @if (subjectOther()) {
-          <p class="muted" data-testid="f-subject">Object: {{ form.subject }}</p>
-        }
         <label
           >Reden <input name="reason" [(ngModel)]="form.reason" data-testid="f-reason"
         /></label>
@@ -652,7 +647,7 @@
           <thead>
             <tr>
               <th>Regel</th>
-              <th>Object</th>
+              <th>Waar</th>
               <th>Bevinding</th>
               <th>Status</th>
               <th></th>

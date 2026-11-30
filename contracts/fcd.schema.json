@@ -110,13 +110,12 @@
     },
     "explanation": {
       "type": "object",
-      "description": "The explain of a policy, only there: a separate object that refers to exactly one policy. Not applicable is also an explain. Approved by a human, with an end date.",
+      "description": "The explain of a policy, only there: a separate object that refers to exactly one policy, and to nothing else. Not applicable is also an explain. Approved by a human, with an end date.",
       "required": ["policy", "type", "rule", "reason"],
       "properties": {
         "policy": { "$ref": "#/$defs/name" },
         "type": { "enum": ["not-applicable", "deviation"], "description": "not-applicable: the policy does not fit this FCD. deviation: the policy fits, but is deliberately not followed." },
         "rule": { "$ref": "#/$defs/text", "description": "The check (or the rule of the way of working) that is explained." },
-        "subject": { "$ref": "#/$defs/text", "description": "The object that deviates, as Kind/name." },
         "reason": { "$ref": "#/$defs/text" },
         "approver": { "$ref": "#/$defs/text" },
         "approved": { "$ref": "#/$defs/date" },

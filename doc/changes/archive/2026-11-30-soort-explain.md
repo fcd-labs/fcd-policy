@@ -32,7 +32,7 @@ spec:
 
 **Tests.** Een explain van elke soort, een explain zonder soort en een explain naar een policy die niet bestaat (beide een bevinding).
 
-**Object (`subject`).** Blijft optioneel in het formaat: FCD-pipeline leest het. In het formulier verdwijnt het uit beeld; Controle vult het zelf in. Dit is een kleine wijziging aan het scherm, die ik meeneem.
+**Object (`subject`).** Later besloten: het veld gaat eruit (`2026-11-30-explain-zonder-object.md`).
 
 **Intent.** In S3b komt erbij: "Een explain is een afwijking of niet van toepassing." Verwerkt.
 

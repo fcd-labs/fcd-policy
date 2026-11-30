@@ -277,7 +277,7 @@ class Checker(
             !until.isBefore(LocalDate.now(clock))
     }
 
-    /** An approved, not expired explain lets a finding go on when policy and rule match (and the subject, if given). */
+    /** An approved, not expired explain lets a finding go on when policy and rule match. */
     private fun explain(
         basis: Basis,
         f: List<Finding>,
@@ -287,8 +287,7 @@ class Checker(
             if (finding.severity != Severity.ERROR || !finding.explainable) return@map finding
             val match =
                 explains.firstOrNull { e ->
-                    e.text("policy") in finding.policies && e.text("rule") == finding.rule &&
-                        (e.text("subject") == null || e.text("subject") == finding.subject)
+                    e.text("policy") in finding.policies && e.text("rule") == finding.rule
                 }
             if (match != null) finding.copy(explainedBy = match.name) else finding
         }

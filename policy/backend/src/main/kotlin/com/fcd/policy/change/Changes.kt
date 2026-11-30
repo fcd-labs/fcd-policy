@@ -108,13 +108,11 @@ object Changes {
         kind: Kind,
         name: String,
     ): List<String> {
-        val subject = "${kind.name}/$name"
         val byField =
             REFERENCES[kind].orEmpty().flatMap { (k, field) ->
                 basis.of(k).filter { refers(it.spec.get(field), name) }.map { it.key }
             }
-        val bySubject = basis.of(Kind.Explanation).filter { it.text("subject") == subject }.map { it.key }
-        return (byField + bySubject).distinct()
+        return byField.distinct()
     }
 
     private fun refers(
@@ -133,8 +131,6 @@ object Changes {
         newName: String,
     ): Basis {
         val fields = REFERENCES[target.kind].orEmpty()
-        val oldSubject = "${target.kind.name}/${target.name}"
-        val newSubject = "${target.kind.name}/$newName"
         val docs =
             basis.docs.map { doc ->
                 var d = if (doc === target) doc.copyWith(name = newName) else doc
@@ -142,11 +138,6 @@ object Changes {
                     val value = d.spec.get(field) ?: return@forEach
                     val spec = d.spec.deepCopy()
                     spec.set<JsonNode>(field, replace(value, target.name, newName))
-                    d = d.copyWith(spec = spec)
-                }
-                if (d.kind == Kind.Explanation && d.text("subject") == oldSubject) {
-                    val spec = d.spec.deepCopy()
-                    spec.put("subject", newSubject)
                     d = d.copyWith(spec = spec)
                 }
                 d

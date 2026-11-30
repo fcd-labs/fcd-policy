@@ -59,7 +59,7 @@ describe('edits (S1: a form becomes operations)', () => {
   it('proposes an explain for a finding with a free name', () => {
     expect(explainFor(DOCS, 'open', 'Policy/tdd-open', 'tdd-open')).toMatchObject({
       name: 'open-tdd-open',
-      spec: { policy: 'tdd-open', rule: 'open', subject: 'Policy/tdd-open' },
+      spec: { policy: 'tdd-open', rule: 'open' },
     });
   });
 
@@ -79,7 +79,6 @@ describe('edits (S1: a form becomes operations)', () => {
       message: '',
     };
     expect(explainToApprove(DOCS, self)!.name).toBe('open-tdd');
-    expect(explainToApprove(DOCS, { ...open, subject: 'Policy/other' })).toBeUndefined();
     expect(explainToApprove(DOCS, { ...open, rule: 'reference' })).toBeUndefined();
   });
 });

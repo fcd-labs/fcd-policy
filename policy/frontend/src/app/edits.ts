@@ -99,29 +99,25 @@ export function approveOp(explain: Doc, today: string, until: string): Operation
   };
 }
 
-/** A new explain for a finding (rule, subject and the policy it may name). */
+/** A new explain for a finding: on its policy, for its rule; the name comes from the rule and the object. */
 export function explainFor(docs: Doc[], rule: string, subject: string, policy: string): Doc {
   let name = toName(`${rule}-${subject.split('/')[1] ?? subject}`) || 'explain';
   let i = 2;
   const base = name;
   while (find(docs, 'Explanation', name)) name = `${base}-${i++}`;
-  return { kind: 'Explanation', name, spec: { policy, rule, subject } };
+  return { kind: 'Explanation', name, spec: { policy, rule } };
 }
 
 /**
  * The explain that is already there for a finding that still stops, so it only needs approval (again):
- * the explain itself (rule explanation), or the explain on the same policy and rule, and the same subject
- * when it names one (as the backend matches it).
+ * the explain itself (rule explanation), or the explain on the same policy and rule (as the backend matches it).
  */
 export function explainToApprove(docs: Doc[], f: Finding): Doc | undefined {
   const explains = ofKind(docs, 'Explanation');
   if (f.rule === 'explanation') return explains.find((e) => `Explanation/${e.name}` === f.subject);
   if (!f.policy) return undefined;
   return explains.find(
-    (e) =>
-      text(e.spec, 'policy') === f.policy &&
-      text(e.spec, 'rule') === f.rule &&
-      (!text(e.spec, 'subject') || text(e.spec, 'subject') === f.subject),
+    (e) => text(e.spec, 'policy') === f.policy && text(e.spec, 'rule') === f.rule,
   );
 }
 

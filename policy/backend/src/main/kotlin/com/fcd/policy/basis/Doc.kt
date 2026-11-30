@@ -30,7 +30,7 @@ val FIELD_ORDER: Map<Kind, List<String>> =
         Kind.QualityGate to listOf("policies", "beforeSteps", "approver", "afterSteps"),
         Kind.Pipeline to listOf("steps", "backlog"),
         Kind.Step to listOf("level", "policy", "gate", "status", "after"),
-        Kind.Explanation to listOf("policy", "type", "rule", "subject", "reason", "approver", "approved", "until"),
+        Kind.Explanation to listOf("policy", "type", "rule", "reason", "approver", "approved", "until"),
     )
 
 /** Fields that stay in the file even when empty (required by the schema; the check reports them). */

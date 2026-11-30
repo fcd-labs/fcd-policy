@@ -172,6 +172,25 @@ class CheckerTest {
     }
 
     @Test
+    fun `an explain refers to its policy only, the field subject is no longer known`() {
+        val s =
+            Fixtures
+                .approved()
+                .find(Kind.Explanation, "open-tdd")!!
+                .spec
+                .deepCopy()
+                .put("subject", "Policy/tdd-open")
+        val f = checker.check(change(op(Op.UPDATE, Kind.Explanation, "open-tdd", spec = s.toString())), rawNodes = false).findings
+        assertTrue(f.any { it.rule == Rules.SCHEMA && it.subject == "Explanation/open-tdd" && it.stops })
+    }
+
+    @Test
+    fun `an explain on a policy also explains the open point of its principle`() {
+        val f = checker.check(Fixtures.approved(), rawNodes = false).findings
+        assertEquals("open-layered-structure", f.single { it.subject == "Principle/layered-structure" }.explainedBy)
+    }
+
+    @Test
     fun `an explain to a policy that does not exist is a finding`() {
         val f = checker.check(change(explainOf("deviation", "ghost")), rawNodes = false).findings
         assertTrue(f.any { it.rule == Rules.REFERENCE && it.subject == "Explanation/extra-ghost" && it.stops })

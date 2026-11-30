@@ -66,7 +66,6 @@ export const DOCS: Doc[] = [
       policy: 'tdd-open',
       type: 'deviation',
       rule: 'open',
-      subject: 'Policy/tdd-open',
       reason: 'Open punt',
     },
   },

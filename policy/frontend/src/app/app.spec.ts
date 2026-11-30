@@ -84,7 +84,7 @@ describe('App', () => {
     expect(groups).toEqual(['Geautomatiseerd testen (1)', 'TDD (1)']);
   });
 
-  it('an explain: you choose its type; the object is only shown when it is not its own policy', async () => {
+  it('an explain: you choose its type, and it has no object field', async () => {
     const fixture = await render();
     const el: HTMLElement = fixture.nativeElement;
     (Array.from(el.querySelectorAll('.tabs button')) as HTMLButtonElement[])[1].click();

@@ -60,7 +60,6 @@ export interface ExplainRow {
   typeTitle: string;
   policy: string;
   rule: string;
-  subject: string;
   reason: string;
   approver: string;
   until: string;
@@ -211,7 +210,6 @@ export function explains(docs: Doc[], type = ''): ExplainRow[] {
       typeTitle: explainTypeTitle(text(e.spec, 'type')),
       policy: titleOf(docs, 'Policy', text(e.spec, 'policy')),
       rule: text(e.spec, 'rule'),
-      subject: text(e.spec, 'subject'),
       reason: text(e.spec, 'reason'),
       approver: text(e.spec, 'approver'),
       until: text(e.spec, 'until'),

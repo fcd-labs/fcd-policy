@@ -188,7 +188,7 @@ test('S3a without an explain FCD-policy stops; S3b with an explain it goes on', 
   // S3b: an explain, approved by sim007, lets it go on; it goes along in the output.
   await finding.getByRole('button', { name: 'Explain toevoegen' }).click();
   await expect(page.getByTestId('f-rule')).toHaveValue('open');
-  // The object is its own policy: filled by Controle, not shown.
+  // An explain refers to its policy only: there is no object field.
   await expect(page.getByTestId('f-subject')).toHaveCount(0);
   await page.getByTestId('f-type').selectOption('deviation');
   await page.getByTestId('f-reason').fill('Volgende iteratie');
