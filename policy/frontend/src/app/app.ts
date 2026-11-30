@@ -31,9 +31,9 @@ import { PolicyApi } from './policy-api';
 
 type Tab = 'overview' | 'edit' | 'check' | 'yaml';
 const EDITABLE: Kind[] = [
-  'Perspective',
-  'Principle',
   'Policy',
+  'Principle',
+  'Perspective',
   'QualityGate',
   'Step',
   'Explanation',
@@ -46,7 +46,7 @@ interface Form {
   statement: string;
   description: string;
   placeholder: boolean;
-  principle: string;
+  principles: string[];
   perspectives: string[];
   gates: string[];
   decisions: string;
@@ -80,7 +80,7 @@ function emptyForm(): Form {
     statement: '',
     description: '',
     placeholder: false,
-    principle: '',
+    principles: [],
     perspectives: [],
     gates: [],
     decisions: '',
@@ -120,7 +120,7 @@ export class App {
   protected readonly problem = signal<Problem | null>(null);
   protected readonly busy = signal(false);
   protected readonly yaml = signal('');
-  protected readonly perspectiveFilter = signal('');
+  protected readonly grouping = signal<overview.Grouping>('policy');
   protected readonly approveUntil = signal(endOfYear());
 
   // The editor.
@@ -144,9 +144,8 @@ export class App {
   protected readonly objects = computed(() => overview.ofKind(this.docs(), this.kind()));
 
   protected readonly principleRows = computed(() => overview.principles(this.docs()));
-  protected readonly policyRows = computed(() =>
-    overview.policies(this.docs(), this.perspectiveFilter()),
-  );
+  protected readonly perspectiveRows = computed(() => overview.perspectives(this.docs()));
+  protected readonly policyGroups = computed(() => overview.groups(this.docs(), this.grouping()));
   protected readonly gateRows = computed(() => overview.gates(this.docs()));
   protected readonly stepRows = computed(() => overview.steps(this.docs()));
   protected readonly explainRows = computed(() => overview.explains(this.docs()));
@@ -321,7 +320,7 @@ export class App {
       statement: text(s, 'statement'),
       description: text(s, 'description'),
       placeholder: s['placeholder'] === true,
-      principle: text(s, 'principle'),
+      principles: list(s, 'principles'),
       perspectives: list(s, 'perspectives'),
       gates: this.gateDocs()
         .filter((g) => list(g.spec, 'policies').includes(d.name))
@@ -344,7 +343,7 @@ export class App {
   }
 
   protected toggle(
-    field: 'perspectives' | 'gates' | 'policies' | 'beforeSteps',
+    field: 'principles' | 'perspectives' | 'gates' | 'policies' | 'beforeSteps',
     value: string,
   ): void {
     const current = this.form[field];
@@ -407,19 +406,12 @@ export class App {
           .map((x) => x.trim())
           .filter((x) => x);
         ops.push(
-          upsert(
-            docs,
-            kind,
-            f.name,
-            f.title,
-            clean({
-              ...(old?.spec ?? {}),
-              principle: f.principle,
-              perspectives: f.perspectives,
-              decisions,
-              open: f.open,
-            }),
-          ),
+          upsert(docs, kind, f.name, f.title, {
+            ...clean({ ...(old?.spec ?? {}), decisions, open: f.open }),
+            // Always written, also empty: the check then says it stops (comply or explain).
+            principles: f.principles,
+            perspectives: f.perspectives,
+          }),
         );
         ops.push(...gateOps(docs, f.name, f.gates));
         break;

@@ -2,6 +2,7 @@
 # S4 Output, with the real tool: reads basis/fcd.fcd.yaml the way FCD-pipeline reads fcd/*.fcd.yaml
 # (the same yq image from ../fcd-pipeline/tools.env and the same expression as cfg_load), and checks what the
 # pipeline needs: the steps in order, every step with a title and level, and the gates after and before steps.
+# Policies: principles and perspectives are lists (Policy/<name>/spec/principles/0).
 # Only reads. Usage: ci/output-check.sh [basis-dir]
 set -euo pipefail
 dir=$(cd "${1:-$(dirname "$0")/../basis}" && pwd)
@@ -31,5 +32,10 @@ for g in $(cfg_names QualityGate); do
   for s in $after $before; do printf '%s\n' "$steps" | grep -qx "$s" || bad "gate $g: stap $s staat niet in de Pipeline"; done
   echo "gate $g: na [$(printf '%s\n' "$after" | paste -sd, -)] vóór [$(printf '%s\n' "$before" | paste -sd, -)]"
 done
+for p in $(cfg_names Policy); do
+  [ -n "$(cfg_list Policy "$p" spec/principles)" ] || echo "let op: policy $p heeft geen principle (alleen met een explain)"
+  [ -n "$(cfg_list Policy "$p" spec/perspectives)" ] || echo "let op: policy $p heeft geen perspectief (alleen met een explain)"
+done
+echo "policies: $(cfg_names Policy | wc -l | tr -d ' '), met principles als lijst"
 [ "$fail" -eq 0 ] && echo "ok: FCD-pipeline kan de output lezen"
 exit "$fail"

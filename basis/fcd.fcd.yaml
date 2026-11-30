@@ -1,4 +1,4 @@
-# De basis van FCD: perspectieven, principles, policies, quality gates en stappen.
+# De basis van FCD: policies, principles, perspectieven, quality gates en stappen.
 # Geschreven door FCD-policy; wijzig via FCD-policy. Schema: contracts/fcd.schema.json.
 # afterSteps bij een quality gate is afgeleid (uit de stappen en hun volgorde).
 ---
@@ -287,7 +287,8 @@ metadata:
   name: unit-testing
   title: Unittesten
 spec:
-  principle: automated-testing
+  principles:
+    - automated-testing
   perspectives:
     - testing
 ---
@@ -297,7 +298,8 @@ metadata:
   name: integration-testing
   title: Integratietesten
 spec:
-  principle: automated-testing
+  principles:
+    - automated-testing
   perspectives:
     - testing
 ---
@@ -307,7 +309,8 @@ metadata:
   name: end-to-end-testing
   title: "End-to-end testen, keuze Playwright"
 spec:
-  principle: automated-testing
+  principles:
+    - automated-testing
   perspectives:
     - testing
   decisions:
@@ -319,7 +322,8 @@ metadata:
   name: exploratory-testing
   title: "Exploratory testen, door een mens"
 spec:
-  principle: manual-testing
+  principles:
+    - manual-testing
   perspectives:
     - testing
 ---
@@ -329,7 +333,8 @@ metadata:
   name: tdd-open
   title: '?'
 spec:
-  principle: tdd
+  principles:
+    - tdd
   perspectives:
     - testing
   open: Invulling open
@@ -340,7 +345,8 @@ metadata:
   name: local-test-before-merge
   title: Vóór de merge lokaal testen met hetzelfde script
 spec:
-  principle: shift-left
+  principles:
+    - shift-left
   perspectives:
     - testing
 ---
@@ -350,7 +356,8 @@ metadata:
   name: test-once-run-many-open
   title: '?'
 spec:
-  principle: test-once-run-many
+  principles:
+    - test-once-run-many
   perspectives:
     - testing
   open: Invulling open
@@ -361,7 +368,8 @@ metadata:
   name: key-result-in-use
   title: "Key result meten in gebruik: bestelling aan bij keuken, bar en kassa"
 spec:
-  principle: shift-right
+  principles:
+    - shift-right
   perspectives:
     - testing
 ---
@@ -371,7 +379,8 @@ metadata:
   name: contract-openapi
   title: "Contract, keuze OpenAPI"
 spec:
-  principle: contract-first
+  principles:
+    - contract-first
   perspectives:
     - architecture
     - testing
@@ -384,7 +393,8 @@ metadata:
   name: contract-test-provider
   title: Contracttest provider
 spec:
-  principle: contract-first
+  principles:
+    - contract-first
   perspectives:
     - architecture
     - testing
@@ -395,7 +405,8 @@ metadata:
   name: contract-test-consumer
   title: Contracttest consumer
 spec:
-  principle: contract-first
+  principles:
+    - contract-first
   perspectives:
     - architecture
     - testing
@@ -406,7 +417,8 @@ metadata:
   name: database-postgresql
   title: "Database, keuze PostgreSQL"
 spec:
-  principle: datamodel-first
+  principles:
+    - datamodel-first
   perspectives:
     - architecture
   decisions:
@@ -418,7 +430,8 @@ metadata:
   name: layers
   title: "Micro-frontend (Angular), UX-API (Kotlin), backend (Kotlin), datastore"
 spec:
-  principle: layered-structure
+  principles:
+    - layered-structure
   perspectives:
     - architecture
 ---
@@ -428,7 +441,8 @@ metadata:
   name: whole-subproduct-compose
   title: Hele subproduct met docker-compose
 spec:
-  principle: deployable-unit
+  principles:
+    - deployable-unit
   perspectives:
     - architecture
     - continuous-delivery
@@ -439,7 +453,8 @@ metadata:
   name: semantic-versioning
   title: Semantic versioning op één plek
 spec:
-  principle: subproduct-version
+  principles:
+    - subproduct-version
   perspectives:
     - continuous-delivery
 ---
@@ -449,7 +464,8 @@ metadata:
   name: stubs-kitchen-bar-cash-register
   title: "Stubs keuken, bar en kassa"
 spec:
-  principle: stubs
+  principles:
+    - stubs
   perspectives:
     - architecture
 ---
@@ -459,7 +475,8 @@ metadata:
   name: one-bash-script
   title: Eén bash-script
 spec:
-  principle: only-way-to-production
+  principles:
+    - only-way-to-production
   perspectives:
     - continuous-delivery
 ---
@@ -469,7 +486,8 @@ metadata:
   name: github-actions-same-script
   title: GitHub Actions roept hetzelfde script aan
 spec:
-  principle: only-way-to-production
+  principles:
+    - only-way-to-production
   perspectives:
     - continuous-delivery
 ---
@@ -479,7 +497,8 @@ metadata:
   name: same-image
   title: Hetzelfde image van bouwen tot uitrol
 spec:
-  principle: build-once-deploy-many
+  principles:
+    - build-once-deploy-many
   perspectives:
     - continuous-delivery
 ---
@@ -489,7 +508,8 @@ metadata:
   name: container-images
   title: Container-images
 spec:
-  principle: containerization
+  principles:
+    - containerization
   perspectives:
     - continuous-delivery
 ---
@@ -499,7 +519,8 @@ metadata:
   name: run-on-kubernetes
   title: Draaien op Kubernetes
 spec:
-  principle: kubernetes
+  principles:
+    - kubernetes
   perspectives:
     - continuous-delivery
 ---
@@ -509,7 +530,8 @@ metadata:
   name: environments-otap
   title: "Omgevingen O, T, A en P"
 spec:
-  principle: environments
+  principles:
+    - environments
   perspectives:
     - continuous-delivery
 ---
@@ -519,7 +541,8 @@ metadata:
   name: local-git-server
   title: Lokale git-server; de pipeline rolt uit
 spec:
-  principle: gitops
+  principles:
+    - gitops
   perspectives:
     - continuous-delivery
 ---
@@ -529,7 +552,8 @@ metadata:
   name: automate-build-test-deploy-release
   title: "Bouwen, testen, uitrollen en releasen gaan automatisch"
 spec:
-  principle: automate-everything
+  principles:
+    - automate-everything
   perspectives:
     - agile-devops
 ---
@@ -539,7 +563,8 @@ metadata:
   name: single-source-of-truth-open
   title: '?'
 spec:
-  principle: single-source-of-truth
+  principles:
+    - single-source-of-truth
   perspectives:
     - agile-devops
   open: Invulling open
@@ -550,7 +575,8 @@ metadata:
   name: everything-as-code-open
   title: '?'
 spec:
-  principle: everything-as-code
+  principles:
+    - everything-as-code
   perspectives:
     - agile-devops
   open: Invulling open
@@ -561,7 +587,8 @@ metadata:
   name: declarative-file
   title: Het declaratieve bestand
 spec:
-  principle: declarative
+  principles:
+    - declarative
   perspectives:
     - agile-devops
 ---
@@ -571,7 +598,8 @@ metadata:
   name: no-secrets
   title: Geen geheimen
 spec:
-  principle: secure-by-default
+  principles:
+    - secure-by-default
   perspectives:
     - security
 ---
@@ -581,7 +609,8 @@ metadata:
   name: no-insecure-configuration
   title: Geen onveilige configuratie
 spec:
-  principle: secure-by-default
+  principles:
+    - secure-by-default
   perspectives:
     - security
 ---
@@ -591,7 +620,8 @@ metadata:
   name: no-critical-high-vulnerabilities
   title: Geen kritieke of hoge kwetsbaarheden
 spec:
-  principle: secure-supply-chain
+  principles:
+    - secure-supply-chain
   perspectives:
     - security
 ---
@@ -601,7 +631,8 @@ metadata:
   name: libraries-fresh
   title: "Libraries vers: hoogstens één major achter"
 spec:
-  principle: secure-supply-chain
+  principles:
+    - secure-supply-chain
   perspectives:
     - security
 ---
@@ -611,7 +642,8 @@ metadata:
   name: allowed-licenses-sbom
   title: "Toegestane licenties, met SBOM"
 spec:
-  principle: secure-supply-chain
+  principles:
+    - secure-supply-chain
   perspectives:
     - security
     - quality
@@ -622,7 +654,8 @@ metadata:
   name: product-owner-approves
   title: De product owner keurt afwijkingen goed
 spec:
-  principle: human-approves
+  principles:
+    - human-approves
   perspectives:
     - team
     - quality
@@ -633,7 +666,8 @@ metadata:
   name: product-owner-approves-start-release
   title: De product owner keurt goed bij de start en vóór het releasen
 spec:
-  principle: open-human-approval
+  principles:
+    - open-human-approval
   perspectives:
     - team
     - continuous-delivery
@@ -644,7 +678,8 @@ metadata:
   name: out-of-scope-open
   title: '?'
 spec:
-  principle: out-of-scope
+  principles:
+    - out-of-scope
   perspectives:
     - quality
   open: Invulling open; perspectief Kwaliteit met een vraagteken
@@ -655,7 +690,8 @@ metadata:
   name: language-open
   title: '?'
 spec:
-  principle: language
+  principles:
+    - language
   perspectives:
     - quality
   open: Invulling open; perspectief Kwaliteit met een vraagteken
@@ -666,7 +702,8 @@ metadata:
   name: static-check-lint
   title: "Statische controle: lint schoon"
 spec:
-  principle: open-static-check
+  principles:
+    - open-static-check
   perspectives:
     - quality
 ---

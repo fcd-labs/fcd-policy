@@ -41,8 +41,21 @@ describe('App', () => {
   it('shows the overview tables (S6)', async () => {
     const el: HTMLElement = (await render()).nativeElement;
     expect(el.querySelector('[data-testid="policies"]')!.textContent).toContain('Unittesten');
+    expect(el.querySelector('[data-testid="perspectives"]')!.textContent).toContain('Testen');
     expect(el.querySelector('[data-testid="gates"]')!.textContent).toContain('Goedkeuring');
     expect(el.querySelector('[data-testid="steps"]')!.textContent).toContain('backlog');
+  });
+
+  it('S6 groups the policies per principle', async () => {
+    const fixture = await render();
+    const el: HTMLElement = fixture.nativeElement;
+    (el.querySelector('[data-testid="group-principle"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const groups = Array.from(el.querySelectorAll('[data-testid="policies"] .group h3')).map((h) =>
+      h.textContent!.trim(),
+    );
+    expect(groups).toEqual(['Geautomatiseerd testen (1)', 'TDD (1)']);
   });
 
   it('S2 offers only existing principles and perspectives for a policy', async () => {
@@ -51,10 +64,10 @@ describe('App', () => {
     (Array.from(el.querySelectorAll('.tabs button')) as HTMLButtonElement[])[1].click();
     fixture.detectChanges();
     await fixture.whenStable();
-    const options = Array.from(el.querySelectorAll('[data-testid="f-principle"] option')).map((o) =>
-      o.textContent!.trim(),
+    const options = Array.from(el.querySelectorAll('[data-testid="f-principles"] input')).map((i) =>
+      i.getAttribute('data-name'),
     );
-    expect(options).toEqual(['kies een principle', 'Geautomatiseerd testen', 'TDD']);
+    expect(options).toEqual(['automated-testing', 'tdd']);
     const perspectives = Array.from(
       el.querySelectorAll('[data-testid="f-perspectives"] input'),
     ).map((i) => i.getAttribute('data-name'));

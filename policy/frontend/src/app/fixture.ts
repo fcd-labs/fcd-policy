@@ -10,13 +10,13 @@ export const DOCS: Doc[] = [
     kind: 'Policy',
     name: 'unit-testing',
     title: 'Unittesten',
-    spec: { principle: 'automated-testing', perspectives: ['testing'] },
+    spec: { principles: ['automated-testing'], perspectives: ['testing'] },
   },
   {
     kind: 'Policy',
     name: 'tdd-open',
     title: '?',
-    spec: { principle: 'tdd', perspectives: ['testing'], open: 'Invulling open' },
+    spec: { principles: ['tdd'], perspectives: ['testing'], open: 'Invulling open' },
   },
   {
     kind: 'QualityGate',

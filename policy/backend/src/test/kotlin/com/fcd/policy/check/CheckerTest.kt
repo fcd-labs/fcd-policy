@@ -65,7 +65,7 @@ class CheckerTest {
     fun `S2 a policy with a principle or perspective that does not exist is not right`() {
         val basis =
             change(
-                op(Op.ADD, Kind.Policy, "new-policy", "Nieuw", """{"principle":"nope","perspectives":["testing","nope"]}"""),
+                op(Op.ADD, Kind.Policy, "new-policy", "Nieuw", """{"principles":["nope"],"perspectives":["testing","nope"]}"""),
             )
         val refs = checker.check(basis, rawNodes = false).findings.filter { it.rule == Rules.REFERENCE }
         assertEquals(2, refs.size)
@@ -92,6 +92,55 @@ class CheckerTest {
         val basis = change(op(Op.ADD, Kind.Principle, "lonely", spec = """{"statement":"Alleen"}"""))
         val f = checker.check(basis, rawNodes = false).findings.single { it.rule == Rules.PRINCIPLE_POLICY }
         assertFalse(f.explainable)
+    }
+
+    @Test
+    fun `a policy with two principles is right and counts for both principles`() {
+        val basis =
+            change(
+                op(Op.ADD, Kind.Principle, "lonely", spec = """{"statement":"Alleen"}"""),
+                op(
+                    Op.UPDATE,
+                    Kind.Policy,
+                    "unit-testing",
+                    spec = """{"principles":["automated-testing","lonely"],"perspectives":["testing"]}""",
+                ),
+            )
+        val result = checker.check(basis, rawNodes = false)
+        assertTrue(result.ok, result.findings.filter { it.stops }.toString())
+        assertTrue(result.findings.none { it.rule == Rules.PRINCIPLE_POLICY })
+    }
+
+    @Test
+    fun `policy-principle a policy without a principle stops, and goes on with an explain`() {
+        val add = op(Op.ADD, Kind.Policy, "no-why", "Zonder waarom", """{"principles":[],"perspectives":["testing"]}""")
+        val stops = checker.check(change(add), rawNodes = false).findings.single { it.rule == Rules.POLICY_PRINCIPLE }
+        assertTrue(stops.stops && stops.policy == "no-why")
+        val explain =
+            op(
+                Op.ADD,
+                Kind.Explanation,
+                "no-why-explained",
+                spec =
+                    """{"policy":"no-why","rule":"policy-principle","reason":"Niet van toepassing",""" +
+                        """"approver":"sim007","approved":"2026-11-29","until":"2026-12-31"}""",
+            )
+        val result = checker.check(change(add, explain), rawNodes = false)
+        assertEquals("no-why-explained", result.findings.single { it.rule == Rules.POLICY_PRINCIPLE }.explainedBy)
+        assertTrue(result.ok, result.findings.filter { it.stops }.toString())
+    }
+
+    @Test
+    fun `policy-perspective a policy without a perspective stops`() {
+        val add = op(Op.ADD, Kind.Policy, "no-view", "Zonder view", """{"principles":["tdd"],"perspectives":[]}""")
+        val f = checker.check(change(add), rawNodes = false).findings.single { it.rule == Rules.POLICY_PERSPECTIVE }
+        assertTrue(f.stops && f.explainable)
+    }
+
+    @Test
+    fun `schema the old field principle is no longer known`() {
+        val add = op(Op.ADD, Kind.Policy, "old", "Oud", """{"principle":"tdd","principles":["tdd"],"perspectives":["testing"]}""")
+        assertTrue(checker.check(change(add), rawNodes = false).findings.any { it.rule == Rules.SCHEMA && it.subject == "Policy/old" })
     }
 
     @Test

@@ -44,7 +44,7 @@ private val NAME = Regex("^[a-z0-9]+(-[a-z0-9]+)*$")
 private val REFERENCES: Map<Kind, List<Pair<Kind, String>>> =
     mapOf(
         Kind.Perspective to listOf(Kind.Policy to "perspectives"),
-        Kind.Principle to listOf(Kind.Policy to "principle", Kind.Principle to "partOf"),
+        Kind.Principle to listOf(Kind.Policy to "principles", Kind.Principle to "partOf"),
         Kind.Policy to listOf(Kind.QualityGate to "policies", Kind.Step to "policy", Kind.Explanation to "policy"),
         Kind.QualityGate to listOf(Kind.Step to "gate"),
         Kind.Step to

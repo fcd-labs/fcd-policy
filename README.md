@@ -1,6 +1,6 @@
 # fcd-policy
 
-Het subproduct **FCD-policy** van [Full Circle Delivery](https://fcd-labs.github.io/fcd/): hiermee onderhoudt sim007 de **basis** van FCD. De basis bevat de perspectieven, principles, policies, quality gates en stappen. FCD-policy controleert of de basis juist en volledig is: zonder explain stopt hij, met een explain gaat hij door. Vóór het opslaan zie je wat er verandert. De basis is de output voor FCD-pipeline en FCD-dashboard, en later voor de plaat.
+Het subproduct **FCD-policy** van [Full Circle Delivery](https://fcd-labs.github.io/fcd/): hiermee onderhoudt sim007 de **basis** van FCD. De basis bevat de policies, principles, perspectieven, quality gates en stappen. De basis is de policy: elke policy hoort bij minimaal één principle en minimaal één perspectief. FCD-policy controleert of de basis juist en volledig is: zonder explain stopt hij, met een explain gaat hij door. Vóór het opslaan zie je wat er verandert. De basis is de output voor FCD-pipeline en FCD-dashboard, en later voor de plaat.
 
 | | Wat |
 |---|---|

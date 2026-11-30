@@ -64,7 +64,7 @@ test('S1 add, change and delete a perspective', async ({ page, request }) => {
   expect(await fileText(request)).not.toContain(`name: ${name}`);
 });
 
-test('S1 a principle with a policy, in a gate, with a step', async ({ page, request }) => {
+test('S1 a principle with a policy (two principles), in a gate, with a step', async ({ page, request }) => {
   const principle = `observability-${run}`;
   const policy = `logs-central-${run}`;
   const step = `log-check-${run}`;
@@ -78,7 +78,8 @@ test('S1 a principle with a policy, in a gate, with a step', async ({ page, requ
   await editor(page, 'Policy');
   await page.getByTestId('f-title').fill(`Logs centraal ${run}`);
   await page.getByTestId('f-name').fill(policy);
-  await page.getByTestId('f-principle').selectOption(principle);
+  await page.locator(`[data-testid="f-principles"] input[data-name="${principle}"]`).check();
+  await page.locator('[data-testid="f-principles"] input[data-name="tdd"]').check();
   await page.locator('[data-testid="f-perspectives"] input[data-name="operations"]').check();
   await page.locator('[data-testid="f-gates"] input[data-name="build"]').check();
   await submit(page);
@@ -95,11 +96,15 @@ test('S1 a principle with a policy, in a gate, with a step', async ({ page, requ
 
   const text = await fileText(request);
   expect(text).toContain(`name: ${principle}`);
-  expect(text).toContain(`principle: ${principle}`);
+  expect(text).toContain(`principles:\n    - ${principle}\n    - tdd\n`);
   expect(text).toMatch(new RegExp(`afterSteps:\\n    - build\\n    - integration-tests\\n    - ${step}`));
   await page.getByRole('button', { name: 'Overzicht' }).click();
   await expect(page.getByTestId('policies')).toContainText(`Logs centraal ${run}`);
   await expect(page.getByTestId('steps')).toContainText(`Logcontrole ${run}`);
+  // S6: per principle the policy is in both groups.
+  await page.getByTestId('group-principle').click();
+  await expect(page.locator(`[data-group="${principle}"]`)).toContainText(`Logs centraal ${run}`);
+  await expect(page.locator('[data-group="tdd"]')).toContainText(`Logs centraal ${run}`);
 
   // Clean up: step, policy out of the gate, policy, principle; in one change.
   await editor(page, 'Step', step);
@@ -116,13 +121,13 @@ test('S1 a principle with a policy, in a gate, with a step', async ({ page, requ
   expect(await fileText(request)).not.toContain(run);
 });
 
-test('S2 a policy can only get a principle and perspectives that exist', async ({ page, request }) => {
+test('S2 a policy can only get principles and perspectives that exist', async ({ page, request }) => {
   await open(page);
   const basis = await (await request.get('/api/v1/basis')).json();
   const principles = basis.docs.filter((d: { kind: string }) => d.kind === 'Principle').length;
   const perspectives = basis.docs.filter((d: { kind: string }) => d.kind === 'Perspective').length;
   await editor(page, 'Policy');
-  await expect(page.locator('[data-testid="f-principle"] option')).toHaveCount(principles + 1);
+  await expect(page.locator('[data-testid="f-principles"] input')).toHaveCount(principles);
   await expect(page.locator('[data-testid="f-perspectives"] input')).toHaveCount(perspectives);
 
   // Past the screen: the backend refuses it too (check: reference).
@@ -135,7 +140,7 @@ test('S2 a policy can only get a principle and perspectives that exist', async (
           kind: 'Policy',
           name: `ghost-${run}`,
           title: 'Spook',
-          spec: { principle: 'does-not-exist', perspectives: ['nope'] },
+          spec: { principles: ['does-not-exist'], perspectives: ['nope'] },
         },
       ],
     },
@@ -146,13 +151,29 @@ test('S2 a policy can only get a principle and perspectives that exist', async (
   expect(preview.check.findings.filter((f: { rule: string }) => f.rule === 'reference')).toHaveLength(2);
 });
 
+test('S3a a policy without a principle or perspective stops', async ({ page }) => {
+  await open(page);
+  await editor(page, 'Policy');
+  await page.getByTestId('f-title').fill(`Zonder waarom ${run}`);
+  await page.getByTestId('f-name').fill(`no-why-${run}`);
+  await page.getByTestId('submit').click();
+  await expect(page.getByTestId('pending')).toContainText('Vastleggen kan niet');
+  await expect(page.getByTestId('save')).toBeDisabled();
+  await page.getByTestId('tab-check').click();
+  const findings = page.getByTestId('findings').locator('tr', { hasText: `Policy/no-why-${run}` });
+  await expect(findings.filter({ hasText: 'geen principle' })).toContainText('stopt');
+  await expect(findings.filter({ hasText: 'geen perspectief' })).toContainText('stopt');
+  await page.getByRole('button', { name: 'Verwerpen' }).click();
+  await expect(page.getByTestId('pending')).toHaveCount(0);
+});
+
 test('S3a without an explain FCD-policy stops; S3b with an explain it goes on', async ({ page, request }) => {
   const policy = `half-${run}`;
   await open(page);
   await editor(page, 'Policy');
   await page.getByTestId('f-title').fill(`Half ${run}`);
   await page.getByTestId('f-name').fill(policy);
-  await page.getByTestId('f-principle').selectOption('tdd');
+  await page.locator('[data-testid="f-principles"] input[data-name="tdd"]').check();
   await page.locator('[data-testid="f-perspectives"] input[data-name="testing"]').check();
   await page.getByTestId('f-open').fill('Nog in te vullen');
   await page.getByTestId('submit').click();
@@ -239,6 +260,10 @@ test('S6 a preview shows the change before saving, and the overview is readable'
   await page.getByRole('button', { name: 'Overzicht' }).click();
   await expect(page.getByTestId('policies')).toContainText('Unittesten');
   await expect(page.getByTestId('principles')).toContainText('Contract first');
+  await expect(page.getByTestId('perspectives')).toContainText('Testen');
+  await page.getByTestId('group-perspective').click();
+  await expect(page.locator('[data-group="testing"]')).toContainText('Unittesten');
+  await page.getByTestId('group-policy').click();
   await expect(page.getByTestId('gates').locator('tbody tr').first()).toContainText('Goedkeuring');
   await expect(page.getByTestId('steps')).toContainText('Kwetsbaarheden');
   await page.getByRole('button', { name: 'YAML' }).click();

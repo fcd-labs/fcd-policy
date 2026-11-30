@@ -53,6 +53,8 @@ object Rules {
     const val PIPELINE_ORDER = "pipeline-order"
     const val EXPLANATION = "explanation"
     const val PRINCIPLE_POLICY = "principle-policy"
+    const val POLICY_PRINCIPLE = "policy-principle"
+    const val POLICY_PERSPECTIVE = "policy-perspective"
     const val OPEN = "open"
     const val GATE_POLICY = "gate-policy"
     const val PERSPECTIVE_UNUSED = "perspective-unused"
@@ -119,7 +121,7 @@ class Checker(
             f += Finding(Rules.REFERENCE, doc.key, "$field: ${target.name} '$value' bestaat niet", policies = explainVia)
         }
         basis.of(Kind.Policy).forEach { p ->
-            p.text("principle")?.let { if (it !in principles) missing(p, "principle", Kind.Principle, it, listOf(p.name)) }
+            p.list("principles").filterNot { it in principles }.forEach { missing(p, "principles", Kind.Principle, it, listOf(p.name)) }
             p
                 .list(
                     "perspectives",
@@ -223,9 +225,9 @@ class Checker(
         basis: Basis,
         f: MutableList<Finding>,
     ) {
-        val policiesByPrinciple = basis.of(Kind.Policy).groupBy { it.text("principle") }
+        val policies = basis.of(Kind.Policy)
         basis.of(Kind.Principle).forEach { pr ->
-            val own = policiesByPrinciple[pr.name].orEmpty().map { it.name }
+            val own = policies.filter { pr.name in it.list("principles") }.map { it.name }
             if (own.isEmpty()) {
                 f +=
                     Finding(
@@ -236,7 +238,25 @@ class Checker(
             }
             pr.text("open")?.let { f += Finding(Rules.OPEN, pr.key, "open punt: $it", policies = own) }
         }
-        basis.of(Kind.Policy).forEach { p ->
+        policies.forEach { p ->
+            if (p.list("principles").isEmpty()) {
+                f +=
+                    Finding(
+                        Rules.POLICY_PRINCIPLE,
+                        p.key,
+                        "policy '${p.name}' hoort bij geen principle (het waarom)",
+                        policies = listOf(p.name),
+                    )
+            }
+            if (p.list("perspectives").isEmpty()) {
+                f +=
+                    Finding(
+                        Rules.POLICY_PERSPECTIVE,
+                        p.key,
+                        "policy '${p.name}' hoort bij geen perspectief (de view)",
+                        policies = listOf(p.name),
+                    )
+            }
             p.text("open")?.let { f += Finding(Rules.OPEN, p.key, "open punt: $it", policies = listOf(p.name)) }
         }
         basis.of(Kind.QualityGate).forEach { g ->
@@ -245,7 +265,7 @@ class Checker(
                 f += Finding(Rules.GATE_POLICY, g.key, "gate '${g.name}' heeft geen stappen en staat vóór geen stap")
             }
         }
-        val used = basis.of(Kind.Policy).flatMap { it.list("perspectives") }.toSet()
+        val used = policies.flatMap { it.list("perspectives") }.toSet()
         basis.of(Kind.Perspective).filterNot { it.bool("placeholder") || it.name in used }.forEach {
             f += Finding(Rules.PERSPECTIVE_UNUSED, it.key, "perspectief '${it.title ?: it.name}' heeft nog geen policy", Severity.WARNING)
         }

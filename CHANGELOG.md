@@ -4,10 +4,18 @@ Wijzigingen van het subproduct FCD-policy, per versie. Formaat: [Keep a Changelo
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
+### Toegevoegd
+- Overzicht (S6): de policies per policy, of gegroepeerd **per principle** of **per perspectief**. Een policy met twee principles staat in beide groepen. Een tabel Perspectieven met hun policies.
+- Controle: `policy-principle` en `policy-perspective`. Een policy zonder principle of zonder perspectief stopt, en gaat door met een explain (besluit sim007 B1).
+
 ### Gewijzigd
+- De basis is de policy (`doc/changes/archive/2026-11-30-de-basis-is-de-policy.md`, volgens het model op de site, fcd#67 en fcd#68): een policy hoort bij minimaal één principle (`principles`, een lijst) en minimaal één perspectief. Schema 0.2.0: `principle` is vervangen door `principles` (besluit B3). De basis en de testbasis zijn omgezet; elke policy heeft voorlopig het ene principle uit de export, sim007 vult de rest (besluit B4).
+- Bewerken: de principles van een policy zijn vakjes, zoals de perspectieven. De volgorde is policies, principles, perspectieven.
 - Scherm: de controle heeft een eigen menukeuze **Controle** (met het aantal dat stopt), niet meer onder elk menu. De status bovenaan en de melding bij een wijziging gaan erheen.
 - Eigen pipeline op FCD-pipeline 0.8.0, met de vier securitystappen. De omweg voor bash 3.2 bij de end-to-end tests (`grep`) is weg.
-- Intent 0.2.0: mvp0 opgeleverd. Het voorstel staat in `doc/changes/archive/2026-11-30-voorstel-mvp0.md`.
+- Intent 0.3.0: de basis is de policy (S1, S6, W1). Intent 0.2.0: mvp0 opgeleverd. Het voorstel staat in `doc/changes/archive/2026-11-30-voorstel-mvp0.md`.
 
 ## [0.1.0] - 2026-11-29
 

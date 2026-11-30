@@ -24,7 +24,7 @@ class YamlError(
 /** Reads and writes the basis: several YAML documents in one file. */
 object BasisYaml {
     const val HEADER =
-        "# De basis van FCD: perspectieven, principles, policies, quality gates en stappen.\n" +
+        "# De basis van FCD: policies, principles, perspectieven, quality gates en stappen.\n" +
             "# Geschreven door FCD-policy; wijzig via FCD-policy. Schema: contracts/fcd.schema.json.\n" +
             "# afterSteps bij een quality gate is afgeleid (uit de stappen en hun volgorde).\n"
 

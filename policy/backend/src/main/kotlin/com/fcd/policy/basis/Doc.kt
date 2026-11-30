@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.JsonNodeFactory
 import com.fasterxml.jackson.databind.node.ObjectNode
 
-/** The kinds of the basis, in the order they are written (ERD "Principles, perspectieven en policies"). */
+/** The kinds of the basis, in the order they are written (ERD "Policies, principles en perspectieven"). */
 enum class Kind {
     Perspective,
     Principle,
@@ -26,7 +26,7 @@ val FIELD_ORDER: Map<Kind, List<String>> =
         Kind.Perspective to listOf("description", "placeholder"),
         Kind.Principle to listOf("statement", "partOf", "open"),
         Kind.Policy to
-            listOf("principle", "perspectives", "decisions", "environment", "subProduct", "wayOfWorking", "thresholds", "open"),
+            listOf("principles", "perspectives", "decisions", "environment", "subProduct", "wayOfWorking", "thresholds", "open"),
         Kind.QualityGate to listOf("policies", "beforeSteps", "approver", "afterSteps"),
         Kind.Pipeline to listOf("steps", "backlog"),
         Kind.Step to listOf("level", "policy", "gate", "status", "after"),
@@ -35,7 +35,7 @@ val FIELD_ORDER: Map<Kind, List<String>> =
 
 /** Fields that stay in the file even when empty (required by the schema; the check reports them). */
 val REQUIRED_LISTS: Map<Kind, Set<String>> =
-    mapOf(Kind.QualityGate to setOf("policies"), Kind.Pipeline to setOf("steps"), Kind.Policy to setOf("perspectives"))
+    mapOf(Kind.QualityGate to setOf("policies"), Kind.Pipeline to setOf("steps"), Kind.Policy to setOf("principles", "perspectives"))
 
 const val API_VERSION = "fcd/v0"
 

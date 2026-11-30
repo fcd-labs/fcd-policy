@@ -138,7 +138,8 @@ class ApplicationTest {
                             "kind" to "Policy",
                             "name" to "half",
                             "title" to "?",
-                            "spec" to mapOf("principle" to "tdd", "perspectives" to listOf("testing"), "open" to "nog niet ingevuld"),
+                            "spec" to
+                                mapOf("principles" to listOf("tdd"), "perspectives" to listOf("testing"), "open" to "nog niet ingevuld"),
                         ),
                     ),
                 )
@@ -162,7 +163,8 @@ class ApplicationTest {
                             "kind" to "Policy",
                             "name" to "half",
                             "title" to "?",
-                            "spec" to mapOf("principle" to "tdd", "perspectives" to listOf("testing"), "open" to "nog niet ingevuld"),
+                            "spec" to
+                                mapOf("principles" to listOf("tdd"), "perspectives" to listOf("testing"), "open" to "nog niet ingevuld"),
                         ),
                         mapOf(
                             "op" to "add",

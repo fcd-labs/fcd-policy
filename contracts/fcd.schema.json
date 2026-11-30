@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/fcd-labs/fcd-policy/contracts/fcd.schema.json",
   "title": "The basis of FCD (basis/fcd.fcd.yaml)",
-  "x-version": "0.1.0",
-  "description": "Data model of the basis, one schema per YAML document. Follows the ERD 'Principles, perspectieven en policies' of the FCD model. Also the contract of the output for FCD-pipeline and FCD-dashboard: same kinds and field names as they read from fcd-<name>/fcd/*.fcd.yaml.",
+  "x-version": "0.2.0",
+  "description": "Data model of the basis, one schema per YAML document. Follows the ERD 'Policies, principles en perspectieven' of the FCD model. Also the contract of the output for FCD-pipeline and FCD-dashboard: same kinds and field names as they read from fcd-<name>/fcd/*.fcd.yaml.",
   "type": "object",
   "required": ["apiVersion", "kind", "metadata"],
   "properties": {
@@ -48,7 +48,7 @@
     },
     "principle": {
       "type": "object",
-      "description": "One statement with what and why. No perspectives and no explain: those are on the policy.",
+      "description": "The what and why. No perspectives and no explain of its own: those are on the policy. Belongs to at least one policy.",
       "required": ["statement"],
       "properties": {
         "statement": { "$ref": "#/$defs/text" },
@@ -59,11 +59,11 @@
     },
     "policy": {
       "type": "object",
-      "description": "The core: the concrete fulfilment of one principle, with the decision in it.",
-      "required": ["principle", "perspectives"],
+      "description": "The core: testable, in a step, at a gate or by a human, with the decision in it. Belongs to at least one principle (the why) and at least one perspective (the view); without one the check stops, unless explained.",
+      "required": ["principles", "perspectives"],
       "properties": {
-        "principle": { "$ref": "#/$defs/name" },
-        "perspectives": { "allOf": [{ "$ref": "#/$defs/names" }, { "minItems": 1 }] },
+        "principles": { "$ref": "#/$defs/names", "description": "The principles this policy fulfils: at least one (checked, explainable)." },
+        "perspectives": { "$ref": "#/$defs/names", "description": "Labels, no hierarchy: at least one (checked, explainable)." },
         "decisions": { "type": "array", "items": { "$ref": "#/$defs/text" }, "uniqueItems": true },
         "environment": { "$ref": "#/$defs/name" },
         "subProduct": { "$ref": "#/$defs/name" },

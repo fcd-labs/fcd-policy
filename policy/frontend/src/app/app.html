@@ -2,7 +2,7 @@
   <div>
     <h1>FCD-policy</h1>
     <p class="muted">
-      De basis van FCD: perspectieven, principles, policies, quality gates en stappen.
+      De basis van FCD: policies, principles, perspectieven, quality gates en stappen.
     </p>
   </div>
   <div class="status" data-testid="status">
@@ -108,59 +108,79 @@
 
 @if (tab() === 'overview') {
   <section aria-label="Overzicht" data-testid="overview">
-    <h2>Perspectieven</h2>
-    <div class="chips">
+    <h2>Policies</h2>
+    <div class="chips" role="group" aria-label="Groeperen" data-testid="grouping">
       <button
         type="button"
-        [class.active]="perspectiveFilter() === ''"
-        (click)="perspectiveFilter.set('')"
+        data-testid="group-policy"
+        [class.active]="grouping() === 'policy'"
+        (click)="grouping.set('policy')"
       >
-        Alle
+        Per policy
       </button>
-      @for (p of perspectiveDocs(); track p.name) {
-        <button
-          type="button"
-          [class.active]="perspectiveFilter() === p.name"
-          (click)="perspectiveFilter.set(p.name)"
-          [title]="specText(p, 'description')"
-        >
-          {{ p.title || p.name }}
-        </button>
+      <button
+        type="button"
+        data-testid="group-principle"
+        [class.active]="grouping() === 'principle'"
+        (click)="grouping.set('principle')"
+      >
+        Per principle
+      </button>
+      <button
+        type="button"
+        data-testid="group-perspective"
+        [class.active]="grouping() === 'perspective'"
+        (click)="grouping.set('perspective')"
+      >
+        Per perspectief
+      </button>
+    </div>
+    <div data-testid="policies">
+      @for (g of policyGroups(); track g.name + g.title) {
+        <div class="group" [attr.data-group]="g.name">
+          @if (g.title) {
+            <h3>
+              {{ g.title }} <span class="muted">({{ g.rows.length }})</span>
+            </h3>
+          }
+          @if (g.rows.length) {
+            <table>
+              <thead>
+                <tr>
+                  <th>Policy</th>
+                  <th>Principles</th>
+                  <th>Perspectieven</th>
+                  <th>Gate</th>
+                  <th>Keuze</th>
+                  <th>Explain</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of g.rows; track r.name) {
+                  <tr [class.row-open]="r.open">
+                    <td>
+                      <button type="button" class="link" (click)="edit('Policy', r.name)">
+                        {{ r.title }}
+                      </button>
+                      @if (r.open) {
+                        <span class="badge open" [title]="r.open">open</span>
+                      }
+                    </td>
+                    <td>{{ r.principles.join(', ') || 'geen' }}</td>
+                    <td>{{ r.perspectives.join(', ') || 'geen' }}</td>
+                    <td>{{ r.gates.join(', ') || 'geen' }}</td>
+                    <td>{{ r.decisions.join(', ') }}</td>
+                    <td>{{ r.explains.join(', ') }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted">Nog geen policy.</p>
+          }
+        </div>
       }
     </div>
-
-    <h2>Policies</h2>
-    <table data-testid="policies">
-      <thead>
-        <tr>
-          <th>Policy</th>
-          <th>Principle</th>
-          <th>Perspectieven</th>
-          <th>Gate</th>
-          <th>Keuze</th>
-          <th>Explain</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (r of policyRows(); track r.name) {
-          <tr [class.row-open]="r.open">
-            <td>
-              <button type="button" class="link" (click)="edit('Policy', r.name)">
-                {{ r.title }}
-              </button>
-              @if (r.open) {
-                <span class="badge open" [title]="r.open">open</span>
-              }
-            </td>
-            <td>{{ r.principle }}</td>
-            <td>{{ r.perspectives.join(', ') }}</td>
-            <td>{{ r.gates.join(', ') || 'geen' }}</td>
-            <td>{{ r.decisions.join(', ') }}</td>
-            <td>{{ r.explains.join(', ') }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
 
     <h2>Principles</h2>
     <table data-testid="principles">
@@ -182,6 +202,30 @@
               }
             </td>
             <td>{{ r.policies.join(', ') }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <h2>Perspectieven</h2>
+    <table data-testid="perspectives">
+      <thead>
+        <tr>
+          <th>Perspectief</th>
+          <th>Toelichting</th>
+          <th>Policies</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of perspectiveRows(); track r.name) {
+          <tr>
+            <td>
+              <button type="button" class="link" (click)="edit('Perspective', r.name)">
+                {{ r.title }}
+              </button>
+            </td>
+            <td>{{ r.description }}</td>
+            <td>{{ r.policies.join(', ') || 'nog geen' }}</td>
           </tr>
         }
       </tbody>
@@ -378,17 +422,22 @@
       }
 
       @if (kind() === 'Policy') {
-        <label
-          >Principle
-          <select name="principle" [(ngModel)]="form.principle" data-testid="f-principle">
-            <option value="">kies een principle</option>
-            @for (p of principleDocs(); track p.name) {
-              <option [value]="p.name">{{ specText(p, 'statement') || p.name }}</option>
-            }
-          </select>
-        </label>
+        <fieldset data-testid="f-principles">
+          <legend>Principles (minimaal één)</legend>
+          @for (p of principleDocs(); track p.name) {
+            <label class="check"
+              ><input
+                type="checkbox"
+                [checked]="form.principles.includes(p.name)"
+                (change)="toggle('principles', p.name)"
+                [attr.data-name]="p.name"
+              />
+              {{ specText(p, 'statement') || p.name }}</label
+            >
+          }
+        </fieldset>
         <fieldset data-testid="f-perspectives">
-          <legend>Perspectieven</legend>
+          <legend>Perspectieven (minimaal één)</legend>
           @for (p of perspectiveDocs(); track p.name) {
             <label class="check"
               ><input

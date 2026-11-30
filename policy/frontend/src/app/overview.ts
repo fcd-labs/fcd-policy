@@ -4,7 +4,7 @@ import { Doc, Finding, Kind, list, stops, text } from './model';
 export interface PolicyRow {
   name: string;
   title: string;
-  principle: string;
+  principles: string[];
   perspectives: string[];
   gates: string[];
   decisions: string[];
@@ -17,6 +17,23 @@ export interface PrincipleRow {
   statement: string;
   policies: string[];
   open: string;
+}
+
+export interface PerspectiveRow {
+  name: string;
+  title: string;
+  description: string;
+  policies: string[];
+}
+
+/** How the policies are shown (S6): one list, or grouped per principle or per perspective. */
+export type Grouping = 'policy' | 'principle' | 'perspective';
+
+/** A group of policies; in the list per policy there is one group without a title. */
+export interface PolicyGroup {
+  name: string;
+  title: string;
+  rows: PolicyRow[];
 }
 
 export interface GateRow {
@@ -69,29 +86,67 @@ export function principles(docs: Doc[]): PrincipleRow[] {
     name: p.name,
     statement: text(p.spec, 'statement'),
     policies: policies
-      .filter((x) => text(x.spec, 'principle') === p.name)
+      .filter((x) => list(x.spec, 'principles').includes(p.name))
       .map((x) => x.title || x.name),
     open: text(p.spec, 'open'),
   }));
 }
 
-export function policies(docs: Doc[], perspective = ''): PolicyRow[] {
+export function perspectives(docs: Doc[]): PerspectiveRow[] {
+  const policies = ofKind(docs, 'Policy');
+  return ofKind(docs, 'Perspective').map((p) => ({
+    name: p.name,
+    title: p.title || p.name,
+    description: text(p.spec, 'description'),
+    policies: policies
+      .filter((x) => list(x.spec, 'perspectives').includes(p.name))
+      .map((x) => x.title || x.name),
+  }));
+}
+
+export function policies(docs: Doc[]): PolicyRow[] {
   const gates = ofKind(docs, 'QualityGate');
   const explains = ofKind(docs, 'Explanation');
-  return ofKind(docs, 'Policy')
-    .filter((p) => !perspective || list(p.spec, 'perspectives').includes(perspective))
-    .map((p) => ({
-      name: p.name,
-      title: p.title || p.name,
-      principle: titleOf(docs, 'Principle', text(p.spec, 'principle')),
-      perspectives: list(p.spec, 'perspectives').map((x) => titleOf(docs, 'Perspective', x)),
-      gates: gates
-        .filter((g) => list(g.spec, 'policies').includes(p.name))
-        .map((g) => g.title || g.name),
-      decisions: list(p.spec, 'decisions'),
-      open: text(p.spec, 'open'),
-      explains: explains.filter((e) => text(e.spec, 'policy') === p.name).map((e) => e.name),
-    }));
+  return ofKind(docs, 'Policy').map((p) => ({
+    name: p.name,
+    title: p.title || p.name,
+    principles: list(p.spec, 'principles').map((x) => titleOf(docs, 'Principle', x)),
+    perspectives: list(p.spec, 'perspectives').map((x) => titleOf(docs, 'Perspective', x)),
+    gates: gates
+      .filter((g) => list(g.spec, 'policies').includes(p.name))
+      .map((g) => g.title || g.name),
+    decisions: list(p.spec, 'decisions'),
+    open: text(p.spec, 'open'),
+    explains: explains.filter((e) => text(e.spec, 'policy') === p.name).map((e) => e.name),
+  }));
+}
+
+/**
+ * The policies per policy, or grouped per principle or per perspective (S6). Labels, no hierarchy:
+ * a policy with two principles is in both groups. A policy without one is in the group "zonder".
+ */
+export function groups(docs: Doc[], by: Grouping): PolicyGroup[] {
+  const rows = policies(docs);
+  if (by === 'policy') return [{ name: '', title: '', rows }];
+  const kind: Kind = by === 'principle' ? 'Principle' : 'Perspective';
+  const field = by === 'principle' ? 'principles' : 'perspectives';
+  const docsOf = ofKind(docs, 'Policy');
+  const fieldOf = (row: PolicyRow) => list(docsOf.find((d) => d.name === row.name)!.spec, field);
+  const result: PolicyGroup[] = ofKind(docs, kind).map((g) => ({
+    name: g.name,
+    title: titleOf(docs, kind, g.name),
+    rows: rows.filter((r) => fieldOf(r).includes(g.name)),
+  }));
+  const known = new Set(result.map((g) => g.name));
+  const without = rows.filter((r) => !fieldOf(r).some((n) => known.has(n)));
+  if (without.length) {
+    result.push({
+      name: '',
+      title: by === 'principle' ? 'Zonder principle' : 'Zonder perspectief',
+      rows: without,
+    });
+  }
+  return result;
 }
 
 /** The order of the pipeline: steps first, then backlog; steps that are in neither come last. */

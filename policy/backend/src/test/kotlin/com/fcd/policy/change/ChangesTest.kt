@@ -30,12 +30,18 @@ class ChangesTest {
         val b =
             apply(
                 op(Op.ADD, Kind.Principle, "observability", spec = """{"statement":"Observability"}"""),
-                op(Op.ADD, Kind.Policy, "logs-central", "Logs centraal", """{"principle":"observability","perspectives":["operations"]}"""),
+                op(
+                    Op.ADD,
+                    Kind.Policy,
+                    "logs-central",
+                    "Logs centraal",
+                    """{"principles":["observability"],"perspectives":["operations"]}""",
+                ),
                 op(Op.ADD, Kind.QualityGate, "ops", "Opsgate", """{"policies":["logs-central"]}"""),
                 op(Op.ADD, Kind.Step, "log-check", "Logcontrole", """{"level":"subProduct","policy":"logs-central","gate":"ops"}"""),
             )
         assertNotNull(b.find(Kind.Step, "log-check"))
-        assertEquals("observability", b.find(Kind.Policy, "logs-central")!!.text("principle"))
+        assertEquals(listOf("observability"), b.find(Kind.Policy, "logs-central")!!.list("principles"))
     }
 
     @Test
@@ -61,7 +67,7 @@ class ChangesTest {
     fun `a rename of a principle changes the subject of an explain`() {
         val b = apply(op(Op.RENAME, Kind.Principle, "layered-structure", newName = "layers-principle"))
         assertEquals("Principle/layers-principle", b.find(Kind.Explanation, "open-layered-structure")!!.text("subject"))
-        assertEquals("layers-principle", b.find(Kind.Policy, "layers")!!.text("principle"))
+        assertEquals(listOf("layers-principle"), b.find(Kind.Policy, "layers")!!.list("principles"))
     }
 
     @Test
