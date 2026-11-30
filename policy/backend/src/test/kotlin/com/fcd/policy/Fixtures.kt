@@ -21,8 +21,8 @@ object Fixtures {
     val checker = Checker(clock)
     private val json = ObjectMapper()
 
-    /** The basis of this repository (basis/fcd.fcd.yaml), the start content. */
-    val startText: String = Fixtures::class.java.getResource("/fcd.fcd.yaml")!!.readText()
+    /** The start content of the basis (src/test/resources/start.fcd.yaml), fixed for the tests. */
+    val startText: String = Fixtures::class.java.getResource("/start.fcd.yaml")!!.readText()
 
     fun start(): Basis = Derive.apply(BasisYaml.parse(startText).basis)
 

@@ -4,6 +4,10 @@ Wijzigingen van het subproduct FCD-policy, per versie. Formaat: [Keep a Changelo
 
 ## [Unreleased]
 
+### Gewijzigd
+- Basis: de 9 explains en de 9 open punten zijn verwijderd (via FCD-policy, op verzoek van sim007). sim007 voert ze opnieuw in.
+- Tests: de backendtests gebruiken een vaste testbasis (`policy/backend/src/test/resources/start.fcd.yaml`), niet meer `basis/fcd.fcd.yaml`. Zo kan sim007 de basis vrij vullen.
+
 ## [0.3.0] - 2026-11-30
 
 ### Toegevoegd

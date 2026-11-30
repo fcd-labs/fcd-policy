@@ -118,12 +118,9 @@
       </resource>
     </resources>
     <testResources>
-      <!-- The basis itself, for the tests of the start content and the output. -->
+      <!-- A fixed test basis (the start content), so the tests do not depend on what sim007 fills in. -->
       <testResource>
-        <directory>${project.basedir}/../../basis</directory>
-        <includes>
-          <include>fcd.fcd.yaml</include>
-        </includes>
+        <directory>src/test/resources</directory>
       </testResource>
     </testResources>
     <plugins>
