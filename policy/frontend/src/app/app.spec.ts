@@ -27,15 +27,41 @@ describe('App', () => {
     const fixture = await render();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('[data-testid="status"]')!.textContent).toContain(
-      'Stopt: 1 zonder explain',
+      'Stopt: 2 zonder explain',
     );
     expect(el.querySelector('[data-testid="findings"]')).toBeNull();
-    expect(el.querySelector('[data-testid="tab-check"]')!.textContent).toContain('1');
+    expect(el.querySelector('[data-testid="tab-check"]')!.textContent).toContain('2');
     (el.querySelector('[data-testid="tab-check"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
     expect(el.querySelector('[data-testid="findings"]')!.textContent).toContain('Policy/tdd-open');
     expect(el.querySelector('[data-testid="overview"]')).toBeNull();
+  });
+
+  it('Controle: an open point with an explain offers Goedkeuren, not a second explain', async () => {
+    const fixture = await render();
+    const el: HTMLElement = fixture.nativeElement;
+    (el.querySelector('[data-testid="tab-check"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const findings = el.querySelector('[data-testid="findings"]')!;
+    expect(findings.querySelectorAll('[data-testid="approve-open-tdd"]').length).toBe(2);
+    expect(findings.textContent).not.toContain('Explain toevoegen');
+    (findings.querySelector('[data-testid="approve-open-tdd"]') as HTMLButtonElement).click();
+    const req = http.expectOne('/api/v1/preview');
+    expect(req.request.body.operations[0]).toMatchObject({
+      op: 'update',
+      kind: 'Explanation',
+      name: 'open-tdd',
+      spec: { approver: 'sim007', policy: 'tdd-open' },
+    });
+    req.flush({
+      docs: BASIS.docs,
+      yaml: '',
+      diff: '',
+      check: { ok: true, findings: [] },
+      canSave: true,
+    });
   });
 
   it('shows the overview tables (S6)', async () => {

@@ -81,6 +81,12 @@ export const BASIS: Basis = {
         explainable: true,
       },
       {
+        rule: 'explanation',
+        subject: 'Explanation/open-tdd',
+        severity: 'error',
+        message: "explain 'open-tdd' is niet goedgekeurd",
+      },
+      {
         rule: 'perspective-unused',
         subject: 'Perspective/security',
         severity: 'warning',

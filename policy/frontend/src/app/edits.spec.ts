@@ -3,6 +3,7 @@ import {
   approveOp,
   clean,
   explainFor,
+  explainToApprove,
   gateOps,
   pipelineOp,
   placeOf,
@@ -60,5 +61,25 @@ describe('edits (S1: a form becomes operations)', () => {
       name: 'open-tdd-open',
       spec: { policy: 'tdd-open', rule: 'open', subject: 'Policy/tdd-open' },
     });
+  });
+
+  it('finds the explain that only needs approval, for its open point and for itself', () => {
+    const open = {
+      rule: 'open',
+      subject: 'Policy/tdd-open',
+      policy: 'tdd-open',
+      severity: 'error' as const,
+      message: '',
+    };
+    expect(explainToApprove(DOCS, open)!.name).toBe('open-tdd');
+    const self = {
+      rule: 'explanation',
+      subject: 'Explanation/open-tdd',
+      severity: 'error' as const,
+      message: '',
+    };
+    expect(explainToApprove(DOCS, self)!.name).toBe('open-tdd');
+    expect(explainToApprove(DOCS, { ...open, subject: 'Policy/other' })).toBeUndefined();
+    expect(explainToApprove(DOCS, { ...open, rule: 'reference' })).toBeUndefined();
   });
 });

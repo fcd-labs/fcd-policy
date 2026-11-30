@@ -8,6 +8,7 @@ Wijzigingen van het subproduct FCD-policy, per versie. Formaat: [Keep a Changelo
 
 ### Toegevoegd
 - Overzicht (S6): de policies per policy, of gegroepeerd **per principle** of **per perspectief**. Een policy met twee principles staat in beide groepen. Een tabel Perspectieven met hun policies.
+- Controle: een knop **Goedkeuren** bij een bevinding die al een explain heeft (en bij de explain zelf), met de einddatum erboven. "Explain toevoegen" staat er alleen nog als er geen explain is.
 - Controle: `policy-principle` en `policy-perspective`. Een policy zonder principle of zonder perspectief stopt, en gaat door met een explain (besluit sim007 B1).
 
 ### Gewijzigd

@@ -7,6 +7,7 @@ import {
   approveOp,
   clean,
   explainFor,
+  explainToApprove,
   gateOps,
   pipelineOp,
   placeOf,
@@ -274,6 +275,11 @@ export class App {
   protected approve(name: string): void {
     const e = overview.find(this.docs(), 'Explanation', name);
     if (e) this.addOps([approveOp(e, today(), this.approveUntil())]);
+  }
+
+  /** The explain a stopping finding only needs to approve; undefined when there is none yet. */
+  protected toApprove(f: Finding): string {
+    return explainToApprove(this.docs(), f)?.name ?? '';
   }
 
   protected explainFinding(f: Finding): void {

@@ -1,5 +1,5 @@
 // Turning a form into operations of a ChangeSet (S1). The backend applies them; the check decides (S3).
-import { Doc, Kind, Operation, Spec, list, text } from './model';
+import { Doc, Finding, Kind, Operation, Spec, list, text } from './model';
 import { find, ofKind } from './overview';
 
 export const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -106,6 +106,23 @@ export function explainFor(docs: Doc[], rule: string, subject: string, policy: s
   const base = name;
   while (find(docs, 'Explanation', name)) name = `${base}-${i++}`;
   return { kind: 'Explanation', name, spec: { policy, rule, subject } };
+}
+
+/**
+ * The explain that is already there for a finding that still stops, so it only needs approval (again):
+ * the explain itself (rule explanation), or the explain on the same policy and rule, and the same subject
+ * when it names one (as the backend matches it).
+ */
+export function explainToApprove(docs: Doc[], f: Finding): Doc | undefined {
+  const explains = ofKind(docs, 'Explanation');
+  if (f.rule === 'explanation') return explains.find((e) => `Explanation/${e.name}` === f.subject);
+  if (!f.policy) return undefined;
+  return explains.find(
+    (e) =>
+      text(e.spec, 'policy') === f.policy &&
+      text(e.spec, 'rule') === f.rule &&
+      (!text(e.spec, 'subject') || text(e.spec, 'subject') === f.subject),
+  );
 }
 
 export function isApproved(e: Doc): boolean {

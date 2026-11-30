@@ -610,6 +610,15 @@
     } @else {
       <section class="findings" aria-label="Controle" data-testid="findings">
         <h2>Controle</h2>
+        <p class="muted">
+          Goedkeuren tot
+          <input
+            type="date"
+            [ngModel]="approveUntil()"
+            (ngModelChange)="approveUntil.set($event)"
+            aria-label="Einddatum goedkeuring"
+          />
+        </p>
         <table>
           <thead>
             <tr>
@@ -638,8 +647,22 @@
                   }
                 </td>
                 <td>
-                  @if (stops(f) && f.explainable) {
-                    <button type="button" (click)="explainFinding(f)">Explain toevoegen</button>
+                  @if (stops(f)) {
+                    @if (toApprove(f); as e) {
+                      <button
+                        type="button"
+                        (click)="approve(e)"
+                        [attr.data-testid]="'approve-' + e"
+                        [title]="'Explain ' + e + ' goedkeuren als sim007, tot ' + approveUntil()"
+                      >
+                        Goedkeuren
+                      </button>
+                      <button type="button" class="link" (click)="edit('Explanation', e)">
+                        bekijken
+                      </button>
+                    } @else if (f.explainable) {
+                      <button type="button" (click)="explainFinding(f)">Explain toevoegen</button>
+                    }
                   }
                 </td>
               </tr>
