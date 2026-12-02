@@ -19,9 +19,11 @@ RUN test -s /reports/TEST-frontend.xml && ! grep -qE '<(failure|error)[ >]' /rep
 # nginx from the Alpine package (1.30.7 or newer: fixes CVEs in nginx 1.30.6).
 # Small base image with a fixed digest; runs as the non-root nginx user on 8080.
 FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
-# Apply Alpine security fixes released after the base image was built.
+# Apply Alpine security fixes released after the base image was built. Minimum versions: CVE-2026-140044
+# (busybox, ssl_client) and CVE-2026-107494, CVE-2026-124709 (openssl); they also make a cached layer rebuild.
 RUN apk upgrade --no-cache \
- && apk add --no-cache 'nginx>=1.30.7' \
+ && apk add --no-cache 'nginx>=1.30.7' 'busybox>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
+    'libssl3>=3.5.10-r0' 'libcrypto3>=3.5.10-r0' \
  && rm -rf /etc/nginx/http.d /var/lib/nginx/html
 COPY nginx-main.conf /etc/nginx/nginx.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf

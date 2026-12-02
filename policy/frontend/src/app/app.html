@@ -564,7 +564,8 @@
 
         @if (kind() === 'Policy' || kind() === 'Principle') {
           <label
-            >Open punt (leeg als het is ingevuld)
+            >Nog open (leeg laten als {{ kind() === 'Policy' ? 'de policy' : 'het principle' }} af
+            is)
             <input name="open" [(ngModel)]="form.open" data-testid="f-open" />
           </label>
         }

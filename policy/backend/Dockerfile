@@ -20,8 +20,11 @@ FROM build AS checked
 RUN ls target/surefire-reports/TEST-*.xml >/dev/null && ! grep -qE '<(failure|error)[ >]' target/surefire-reports/TEST-*.xml
 
 FROM eclipse-temurin:21-jre-alpine@sha256:ac05c3c42b7c2f1a52c9bd52f01041fa1958231b15ebeae7420429cbc5baf474
-# Apply Alpine security fixes released after the base image was built.
-RUN apk upgrade --no-cache
+# Apply Alpine security fixes released after the base image was built. Minimum versions: CVE-2026-140044
+# (busybox, ssl_client) and CVE-2026-107494, CVE-2026-124709 (openssl); they also make a cached layer rebuild.
+RUN apk upgrade --no-cache \
+ && apk add --no-cache 'busybox>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
+    'libssl3>=3.5.10-r0' 'libcrypto3>=3.5.10-r0' 'openssl>=3.5.10-r0'
 WORKDIR /app
 COPY --from=checked /work/policy/backend/target/app.jar /app/app.jar
 # The basis is a mounted directory (/data/basis), writable for the unprivileged user (also a new volume).
