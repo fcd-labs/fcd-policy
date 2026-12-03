@@ -248,7 +248,7 @@ kind: Principle
 metadata:
   name: human-approves
 spec:
-  statement: Een mens keurt afwijkingen goed
+  statement: Een mens keurt goed
 ---
 apiVersion: fcd/v0
 kind: Principle
@@ -263,20 +263,6 @@ metadata:
   name: language
 spec:
   statement: "Taal: bestanden Nederlands, code Engels"
----
-apiVersion: fcd/v0
-kind: Principle
-metadata:
-  name: open-static-check
-spec:
-  statement: '?'
----
-apiVersion: fcd/v0
-kind: Principle
-metadata:
-  name: open-human-approval
-spec:
-  statement: '?'
 ---
 apiVersion: fcd/v0
 kind: Policy
@@ -328,12 +314,13 @@ apiVersion: fcd/v0
 kind: Policy
 metadata:
   name: tdd-open
-  title: '?'
+  title: Bij elke codewijziging hoort een test in dezelfde wijziging
 spec:
   principles:
     - tdd
   perspectives:
     - testing
+    - ai
 ---
 apiVersion: fcd/v0
 kind: Policy
@@ -350,12 +337,13 @@ apiVersion: fcd/v0
 kind: Policy
 metadata:
   name: test-once-run-many-open
-  title: '?'
+  title: "Dezelfde testset draait lokaal, in de pipeline en op elke omgeving"
 spec:
   principles:
     - test-once-run-many
   perspectives:
     - testing
+    - continuous-delivery
 ---
 apiVersion: fcd/v0
 kind: Policy
@@ -556,23 +544,25 @@ apiVersion: fcd/v0
 kind: Policy
 metadata:
   name: single-source-of-truth-open
-  title: '?'
+  title: "Alle code en configuratie staan in Git. Wat draait, is terug te voeren op één commit"
 spec:
   principles:
     - single-source-of-truth
   perspectives:
     - agile-devops
+    - continuous-delivery
 ---
 apiVersion: fcd/v0
 kind: Policy
 metadata:
   name: everything-as-code-open
-  title: '?'
+  title: "Infrastructuur, pipeline en omgevingen zijn beschreven in bestanden (compose, manifests, workflows). Niets wordt met de hand op een omgeving ingesteld"
 spec:
   principles:
     - everything-as-code
   perspectives:
     - agile-devops
+    - continuous-delivery
 ---
 apiVersion: fcd/v0
 kind: Policy
@@ -660,7 +650,7 @@ metadata:
   title: De product owner keurt goed bij de start en vóór het releasen
 spec:
   principles:
-    - open-human-approval
+    - human-approves
   perspectives:
     - team
     - continuous-delivery
@@ -669,18 +659,19 @@ apiVersion: fcd/v0
 kind: Policy
 metadata:
   name: out-of-scope-open
-  title: '?'
+  title: Er wordt alleen gebouwd wat in de intent of in een wijziging in doc/changes/ staat. Elke wijziging verwijst ernaar
 spec:
   principles:
     - out-of-scope
   perspectives:
     - quality
+    - ai
 ---
 apiVersion: fcd/v0
 kind: Policy
 metadata:
   name: language-open
-  title: '?'
+  title: "Bestanden voor mensen (intent, docs, titels) zijn in het Nederlands. Code en namen in de code zijn in het Engels"
 spec:
   principles:
     - language
@@ -694,9 +685,32 @@ metadata:
   title: "Statische controle: lint schoon"
 spec:
   principles:
-    - open-static-check
+    - shift-left
   perspectives:
     - quality
+---
+apiVersion: fcd/v0
+kind: Policy
+metadata:
+  name: generated-never-by-hand
+  title: Gegenereerde bestanden worden nooit met de hand gewijzigd. Een stap genereert opnieuw en vergelijkt
+spec:
+  principles:
+    - single-source-of-truth
+  perspectives:
+    - agile-devops
+---
+apiVersion: fcd/v0
+kind: Policy
+metadata:
+  name: one-dashboard
+  title: "FCD-dashboard is de enige plek voor de status: pipeline, gates, key result en explains. Het leest uit de pipeline en FCD-policy, zonder eigen gegevens"
+spec:
+  principles:
+    - single-source-of-truth
+  perspectives:
+    - agile-devops
+    - team
 ---
 apiVersion: fcd/v0
 kind: QualityGate
@@ -707,6 +721,7 @@ spec:
   policies:
     - product-owner-approves-start-release
     - product-owner-approves
+    - out-of-scope-open
   beforeSteps:
     - static-check
     - release
@@ -725,6 +740,8 @@ spec:
     - contract-test-consumer
     - semantic-versioning
     - static-check-lint
+    - tdd-open
+    - generated-never-by-hand
   afterSteps:
     - static-check
     - unit-tests
@@ -773,6 +790,9 @@ spec:
     - end-to-end-testing
     - whole-subproduct-compose
     - same-image
+    - test-once-run-many-open
+    - single-source-of-truth-open
+    - everything-as-code-open
   afterSteps:
     - deploy
     - end-to-end-tests
