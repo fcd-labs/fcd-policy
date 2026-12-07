@@ -4,10 +4,14 @@ Wijzigingen van het subproduct FCD-policy, per versie. Formaat: [Keep a Changelo
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-07
+
 ### Security
 - Images: minimale Alpine-versies voor CVE-2026-140044 (busybox), CVE-2026-107494 en CVE-2026-124709 (openssl), alle HIGH (zie `SECURITY.md`).
 
 ### Gewijzigd
+- Scherm: alle kolommen van een tabel zijn even breed; de tabellen per groep in het overzicht staan onder elkaar gelijk. Lange tekst breekt af in de cel.
+- Scherm: Bewerken is rustiger: Soort en Welke naast elkaar bovenaan, velden even breed (max. 860px), principles, perspectieven en gates in een raster van kolommen, de knoppen onder een lijn.
 - Scherm: het veld "Open punt (leeg als het is ingevuld)" heet nu "Nog open (leeg laten als de policy af is)", bij een principle "… als het principle af is".
 - Basis: de 9 explains en de 9 open punten zijn verwijderd (via FCD-policy, op verzoek van sim007). sim007 voert ze opnieuw in.
 - Tests: de backendtests gebruiken een vaste testbasis (`policy/backend/src/test/resources/start.fcd.yaml`), niet meer `basis/fcd.fcd.yaml`. Zo kan sim007 de basis vrij vullen.
