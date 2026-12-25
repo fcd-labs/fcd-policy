@@ -4,6 +4,9 @@ Wijzigingen van het subproduct FCD-policy, per versie. Formaat: [Keep a Changelo
 
 ## [Unreleased]
 
+### Toegevoegd
+- `doc/makingOf.md`: hoe FCD-policy gemaakt is met Claude Code (tijden en tokens per werkblok).
+
 ## [0.3.1] - 2026-12-07
 
 ### Security

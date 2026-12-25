@@ -11,6 +11,7 @@ Het subproduct **FCD-policy** van [Full Circle Delivery](https://fcd-labs.github
 | Subproduct | frontend (Angular) en backend (Kotlin, Ktor) |
 | Eigen pipeline | [fcd/fcd-policy.fcd.yaml](fcd/fcd-policy.fcd.yaml) |
 | Startinhoud | het document *Principles en policies FCD* ([export](doc/principles-en-policies-fcd-export.md)) |
+| Hoe FCD-policy gemaakt is | [doc/makingOf.md](doc/makingOf.md): tijden en tokens per werkblok, met Claude Code |
 
 ## Werken aan de basis
 
